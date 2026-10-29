@@ -50,21 +50,38 @@ that unit to be built, only to be served.
 - Served by git-pages on WeForge Pages. git-pages accepts a site either by
   shallow cloning a branch from a clone URL, or as an uploaded tar or zip
   archive, and serves the tree as-is.
-- The clone route does not work for a `pages` branch on Radicle. The WeForge
-  seed serves registered repositories for `git clone` over HTTPS at
-  `https://seed.weforge.build/<rid>.git`, but exposes only the canonical
-  default branch as `refs/heads/main`; every other branch appears only under
-  `refs/namespaces/<delegate-did>/refs/heads/...`. git-pages clones exactly
-  `refs/heads/<branch>` (go-git, single branch, depth 1), so it cannot see a
-  `pages` branch there. Verified 2026-10-29 against the seed and git-pages
-  `src/fetch.go`. This site therefore publishes by archive upload, which
-  git-pages treats as a separate path with no clone and no branch check. The
-  finding also bears on the WeForge Pages unit and is recorded there.
-- Authorization for a custom domain on git-pages is a DNS TXT record at
-  `_git-pages-challenge.pentaxis93.dev` holding `SHA256("pentaxis93.dev <token>")`,
-  and the publisher sending `Authorization: Pages <token>` with the `PUT`.
-  This rule covers archive uploads. The token is a secret the publisher
-  holds; it never enters the repository.
+- The WeForge seed serves registered repositories for `git clone` over HTTPS
+  at `https://seed.weforge.build/<rid>.git`, and exposes a branch at the top
+  level, as `refs/heads/<name>`, only when it is canonical. By default only
+  the default branch is; every other branch appears under
+  `refs/namespaces/<delegate-did>/refs/heads/...`, where git-pages, which
+  clones exactly `refs/heads/<branch>`, cannot see it. Radicle's canonical
+  reference rules fix this: a rule for `refs/heads/pages` in the
+  repository's identity makes the seed compute and expose `refs/heads/pages`
+  from the delegates' pushes. WeForge's own repository already carries such
+  a rule for `refs/tags/*`, and the seed serves those tags at the top level.
+  Verified 2026-10-29. This is the model Radicle Garden's Pages service
+  documents and runs on: a canonical `pages` branch, cloned by git-pages
+  from the seed, redeployed on every push.
+- The rule is added once, by a delegate, and takes effect when the proposal
+  reaches quorum, which with one delegate is immediately:
+
+  ```sh
+  rad id update --title "Configure pages canonical branch" \
+    --payload xyz.radicle.crefs rules '{ "refs/heads/pages": { "allow": "delegates", "threshold": 1 } }'
+  rad sync
+  git ls-remote rad refs/heads/pages   # must list it
+  ```
+- Authorization for the custom domain uses git-pages' DNS allowlist, as
+  Garden does: a TXT record at `_git-pages-repository.pentaxis93.dev` whose
+  value is the repository's clone URL on the seed. A `PUT` to the site's
+  root whose body is that clone URL is then authorized, for the `pages`
+  branch only, with no secret: the content can only come from the
+  repository the domain owner named, and only delegates can move its
+  canonical `pages`. Verified in git-pages `src/auth.go`, which applies the
+  allowlist to any domain's index site. (The alternative, a
+  `_git-pages-challenge` record plus a token, exists for publishers that
+  upload archives, and is not needed here.)
 - Python 3.11 is the floor, matching pentaxis93-commons. `tomllib` is in the
   standard library from 3.11.
 
@@ -87,9 +104,9 @@ Three ways were considered; pentaxis93 chose the third.
    static site server written for Git forges (Go, 0-clause BSD, packaged in
    nixpkgs, Nix flake upstream, active as of today), as a new tenant on
    metal-1. It publishes from a clone URL with one HTTP request and
-   authorizes custom domains by DNS, and takes a site as an uploaded
-   archive, so it works with Radicle, which has no webhooks and does not
-   expose non-default branches to a plain clone. Chosen because it builds the thing WeForge actually wants from
+   authorizes custom domains by DNS, so it works with Radicle, which has no
+   webhooks. Radicle Garden runs its Pages service on exactly this
+   combination, which is the reference this design follows. Chosen because it builds the thing WeForge actually wants from
    the beginning and nothing is thrown away. The cost is a one-to-two-day
    unit in weforge-infra, designed separately, that this site waits on only
    to go live.
@@ -223,18 +240,23 @@ endpoint today; "private" above means the seed did not serve it.
   the `pages` branch, as a history that continues from the previous `pages`
   commit (an orphan root the first time), and pushes `pages` to WeForge. The
   `pages` branch holds only the served files. It is never merged into
-  `main`. It is the signed record of what was published, as Gazette's
-  `pages` branch is for its site; Pages does not read it today (see
-  Constraints), but it costs little and is there if Pages learns to.
-- After pushing, `bin/publish` uploads the same tree to Pages: a `PUT` to
-  the site's root with a tar archive of the `pages` tree as the body
-  (`Content-Type: application/x-tar`) and the Pages token in the
-  `Authorization` header. The site root is `https://pentaxis93.dev/` by
-  default and overridable, for the window before the domain's address
-  records move. `bin/publish` reads the token from an environment variable
-  or a file outside the repository, and skips the upload with a clear
-  message when no token is set, so the branch can be published before Pages
-  exists.
+  `main`. It is what Pages serves, and the signed record of what was
+  published, as Gazette's `pages` branch is for its site.
+- The `pages` branch is canonical by the rule in Constraints. The builder
+  adds the rule as the first step of setting the repository up on WeForge,
+  after `weforge init`, and `bin/publish` refuses to run while
+  `git ls-remote rad refs/heads/pages` is empty, with a message that names
+  the rule.
+- After pushing, `bin/publish` tells Pages to redeploy: a `PUT` to the
+  site's root whose body is the clone URL
+  `https://seed.weforge.build/<rid>.git`. The site root is
+  `https://pentaxis93.dev/` by default and overridable, for the window
+  before the domain's address records move. No credential is involved. When
+  the request fails because nothing answers yet, `bin/publish` says so and
+  exits successfully: the branch is published, and Pages picks it up on
+  its first deploy. Whether the Pages service also redeploys on its own
+  when the seed receives a push, as Garden does, is the infra unit's
+  decision; this script works either way.
 - A check, runnable locally, renders the site and fails on validation
   errors. The builder adds it to whatever the repository uses for checks.
 
@@ -242,7 +264,8 @@ endpoint today; "private" above means the seed did not serve it.
 
 pentaxis93 owns the records. Two are needed when Pages is ready: the address
 records for pentaxis93.dev pointing at the Pages tenant, and the
-`_git-pages-challenge` TXT record. The site design does not depend on them.
+`_git-pages-repository` TXT record holding the clone URL. The site design
+does not depend on them.
 
 ## Left to the builder
 
@@ -259,9 +282,9 @@ records for pentaxis93.dev pointing at the Pages tenant, and the
 ## Not this design
 
 - The WeForge Pages unit (git-pages tenant on metal-1, edge routing, VM
-  test, backup) is designed and planned in weforge-infra. That design must
-  take the Radicle branch finding above into account: on WeForge, Pages
-  publishes by archive upload, or from a repository whose default branch is
-  the site, until the seed exports other branches.
+  test, backup) is designed and planned in weforge-infra. It should follow
+  Garden's model: git-pages clones a canonical `pages` branch from the seed,
+  authorized by the domain's `_git-pages-repository` record, and ideally
+  redeploys when the seed receives a push to that branch.
 - Forge-provided subdomains on Pages.
 - Anything the domain becomes after this page.
