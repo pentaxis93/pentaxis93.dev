@@ -1,7 +1,7 @@
 # pentaxis93.dev unit 1: register and page
 
-Date: 2026-10-29. Status: approved for planning once pentaxis93 answers the
-open question below.
+Date: 2026-10-29. Status: approved for planning. pentaxis93 decided private
+repositories stay in `projects.toml` only, for now.
 
 Unit 1 of the [arc](2026-10-29-pentaxis93-dev-design.md). It builds the
 register and the page from it, locally, with nothing served and nothing
@@ -83,15 +83,22 @@ ecosystem, with an organisation and a constitution, before WeForge. Within a
 group, active entries come first in file order, then attic, then retired. A
 project with several homes shows each as a link labelled by its kind. A
 `weforge` home's URL is the Explorer page for the repository,
-`https://weforge.build/rad:<rid>`, which resolves today. A project with no
-public home still appears, with its line, no link, and its `note` in the
-link's place, so the note says why: "private on WeForge", "local only", or
-whatever is true. The renderer never invents a reason.
+`https://weforge.build/rad:<rid>`, which resolves today. An entry's `note`,
+when it has one, renders beside its links.
+
+The page shows only what can be reached: an entry with no homes stays in
+`projects.toml` and is left off the page. That covers private repositories
+on WeForge and anything local only. Such an entry must carry a `note` saying
+why it has no home, "private on WeForge", "local only", or whatever is true,
+so the file stays a complete answer for an agent. A group with no entries to
+show is left off the page with its heading. To show a project, give it a
+public home; there is no separate visibility field.
 
 The render script validates the file: unknown fields, missing required
 fields, unknown `group`, `status` or `kind` values, a home `url` that does
 not start with `https://`, a `weforge` home whose URL is not an Explorer
-repository page, and two entries with the same `name` in the same group all
+repository page, an entry with no homes and no `note`, and two entries with
+the same `name` in the same group all
 fail with a message naming the entry, a non-zero exit, and no output written.
 Names may repeat across groups: the archived `commons` on GitHub and
 Tesserine's `commons` are different projects and keep their own names.
@@ -155,14 +162,6 @@ endpoint on 2026-10-29; "private" above means the seed did not serve it.
   a scheme, since the identity paragraph is edited as HTML and escapes the
   register's validation. The builder adds it to whatever the repository
   uses for checks.
-
-## Open question
-
-Private repositories are listed by name on the public page, with their note
-in place of a link. Designer's call: that is fine, since nothing about them
-is secret but their contents, and pentaxis93 can strike any entry. The
-alternative is to keep them in `projects.toml` only and leave them off the
-page, which needs a field or rule saying so. pentaxis93 decides.
 
 ## Left to the builder
 
