@@ -46,7 +46,8 @@ that unit to be built, only to be served.
 ## Constraints
 
 - The repository lives on WeForge, added with `weforge init`, as the
-  pentaxis93 repositories do. Its canonical branch is `main`.
+  pentaxis93 repositories do. Its canonical branch is `main`. It must be
+  public: Pages clones it from the seed with no credential.
 - Served by git-pages on WeForge Pages. git-pages accepts a site either by
   shallow cloning a branch from a clone URL, or as an uploaded tar or zip
   archive, and serves the tree as-is.
@@ -82,6 +83,16 @@ that unit to be built, only to be served.
   allowlist to any domain's index site. (The alternative, a
   `_git-pages-challenge` record plus a token, exists for publishers that
   upload archives, and is not needed here.)
+- The redeploy request is `PUT` to the site's root with
+  `Content-Type: application/x-www-form-urlencoded` and the clone URL as the
+  body; git-pages reads the body as a clone URL only under that type.
+- Before the first deploy there is no certificate for pentaxis93.dev:
+  Caddy's on-demand TLS asks git-pages whether it serves the domain, and
+  git-pages (`src/proxy.go`) answers yes only once a site exists for it. So
+  the first redeploy request must reach git-pages over plain HTTP, and the
+  Pages tenant must accept it that way; `.dev` being HSTS-preloaded binds
+  browsers, not curl. The infra unit owns that arrangement. On this side,
+  the publish script's site root is overridable, scheme included.
 - Python 3.11 is the floor, matching pentaxis93-commons. `tomllib` is in the
   standard library from 3.11.
 
@@ -137,7 +148,10 @@ One screen, top to bottom:
    grinning, cyber-suited cartoon with code in the glasses), fetched once
    from `https://avatars.githubusercontent.com/u/13393192?v=4&s=460` and
    committed to the repository as a file, so the page never depends on
-   GitHub at serve time.
+   GitHub at serve time. What GitHub serves at that URL is a 385 by 385
+   JPEG, whatever the extension; commit it as `.jpg`, and give the `img`
+   explicit width and height so the page does not shift as it loads. The
+   icon is a small copy, or omitted; the builder decides.
 2. The name, `pentaxis93`.
 3. The line, verbatim: *Before enlightenment: write code, fix bugs. After
    enlightenment: write code, fix bugs.*
@@ -157,7 +171,8 @@ readable, still linked".
 
 The page must read well at phone width and in both light and dark colour
 schemes, with inline CSS and no JavaScript. It carries a `<title>`, a
-description meta tag, and the avatar as its icon. Nothing else is required
+description meta tag, the alternate link to `projects.toml`, and the avatar
+as its icon. Nothing else is required
 of the markup.
 
 ### The register
@@ -179,16 +194,18 @@ short heading each. Tesserine is its own group because it was its own
 ecosystem, with an organisation and a constitution, before WeForge. Within a group, active entries come first in file order, then
 attic, then retired. A project with several homes shows each as a link
 labelled by its kind. A `weforge` home's URL is the Explorer page for the
-repository, `https://weforge.build/rad:<rid>`, which resolves today. A project with no public home, which exists because
-several of pentaxis93's repositories on WeForge are private, still appears,
-with its line and no link, marked private. (Designer's call: listing private
-repositories by name is fine; nothing about them is secret but their
-contents. pentaxis93 can strike any entry.)
+repository, `https://weforge.build/rad:<rid>`, which resolves today. A project with no public home still appears, with its
+line, no link, and its `note` in the link's place, so the note says why:
+"private on WeForge", "local only", or whatever is true. The renderer never
+invents a reason. (Designer's call: listing private repositories by name is
+fine; nothing about them is secret but their contents. pentaxis93 can strike
+any entry.)
 
 The render script validates the file: unknown fields, missing required
-fields, unknown `group`, `status` or `kind` values, and two entries with the
-same `name` in the same group all fail the build with a message naming the
-entry. Names may repeat across groups: the archived `commons` on GitHub and
+fields, unknown `group`, `status` or `kind` values, a home `url` that does
+not start with `https://`, a `weforge` home whose URL is not an Explorer
+repository page, and two entries with the same `name` in the same group all
+fail the build with a message naming the entry. Names may repeat across groups: the archived `commons` on GitHub and
 Tesserine's `commons` are different projects and keep their own names. A failed build leaves the
 `pages` branch untouched.
 
@@ -210,11 +227,13 @@ weforge-commons ADRs), weforge-speckit-weforge-attic (retired 2026-10-28),
 weforge-weforge (retired, moved to weforge), weforge-weforge-ops (retired
 2026-10-22), weforge-work-attic. All private as found.
 
-**pentaxis93, active:** pentaxis93.dev (this site), pentaxis93-commons,
+**pentaxis93, active:** pentaxis93.dev (this site; public, with a
+`weforge` home and the `site` home `https://pentaxis93.dev`),
 pentaxis93-nix-config (`rad:z4CJuBukmtGdmNLCdVSGj5dRAWn5s`, public),
-pentaxis93-dotfiles, pentaxis93-library, pentaxis93-library-originals,
-pentaxis93-babbie-ops, pentaxis93-fixture, vane (local only, no remote yet).
-Private unless noted.
+pentaxis93-commons, pentaxis93-dotfiles, pentaxis93-library,
+pentaxis93-library-originals, pentaxis93-babbie-ops, pentaxis93-fixture, all
+private on WeForge, and vane, local only with no remote yet, each with a
+note saying so.
 
 **Tesserine, on GitHub, all archived:** groundwork, runa, agentd, commons,
 base, gazette, agent-protocols, example-hello.
@@ -222,9 +241,11 @@ base, gazette, agent-protocols, example-hello.
 **Earlier, on the pentaxis93 GitHub account:** aiandi (archived; site aiandi.dev), oracy and oracy-python
 (archived), loadout, principles, commons, dotfiles, second-brain-gtd
 (archived), mint, runa-orig, rice, exoskeleton, 5th-avegallery (site
-5th-avegallery.vercel.app), and the forks brass-birmingham and
-skills-supply. The builder sets archived ones to `retired`, the rest to
-`active`, and writes each `line` from the forge description where one exists.
+`https://5th-avegallery.vercel.app`), and the forks brass-birmingham and
+skills-supply. The builder sets archived ones to `retired`, the two forks
+to `attic` with the note "fork", the rest to `active`, writes each `line`
+from the forge description where one exists, and writes every `site` home
+as a full `https://` URL.
 
 Which public Radicle repositories exist was checked against the seed's clone
 endpoint today; "private" above means the seed did not serve it.
@@ -236,29 +257,46 @@ endpoint today; "private" above means the seed did not serve it.
   copies static files (the avatar, a favicon if any) into an output
   directory. The builder decides file names and how the template is filled;
   no templating library.
+- `bin/render` is deterministic: the same inputs give the same bytes, with
+  no build timestamp in the output. It also copies `projects.toml` itself
+  into the output, so `https://pentaxis93.dev/projects.toml` serves the
+  register as data, and the page's head links it with
+  `<link rel="alternate" type="application/toml" href="/projects.toml">`.
 - `bin/publish` builds, then commits the output tree as the next commit on
-  the `pages` branch, as a history that continues from the previous `pages`
-  commit (an orphan root the first time), and pushes `pages` to WeForge. The
+  `refs/heads/pages`, a history that continues from the previous `pages`
+  commit (an orphan root the first time), using plumbing or a temporary
+  worktree rather than checking `pages` out in the working tree, so an
+  interrupted publish never strands the checkout or touches uncommitted work
+  on `main`. When the rendered tree equals the current `pages` tree it
+  commits nothing and says so. Then it pushes `pages` to WeForge. The
   `pages` branch holds only the served files. It is never merged into
   `main`. It is what Pages serves, and the signed record of what was
   published, as Gazette's `pages` branch is for its site.
 - The `pages` branch is canonical by the rule in Constraints. The builder
   adds the rule as the first step of setting the repository up on WeForge,
-  after `weforge init`, and `bin/publish` refuses to run while
-  `git ls-remote rad refs/heads/pages` is empty, with a message that names
-  the rule.
-- After pushing, `bin/publish` tells Pages to redeploy: a `PUT` to the
-  site's root whose body is the clone URL
-  `https://seed.weforge.build/<rid>.git`. The site root is
-  `https://pentaxis93.dev/` by default and overridable, for the window
-  before the domain's address records move. No credential is involved. When
-  the request fails because nothing answers yet, `bin/publish` says so and
-  exits successfully: the branch is published, and Pages picks it up on
-  its first deploy. Whether the Pages service also redeploys on its own
-  when the seed receives a push, as Garden does, is the infra unit's
+  after `weforge init`. The seed exposes `refs/heads/pages` only after the
+  first push to it, so `bin/publish` checks the rule, not the ref, before
+  pushing: it reads `rad inspect --identity` and refuses with a message that
+  names the rule when `xyz.radicle.crefs` has no entry for
+  `refs/heads/pages`. After pushing it confirms with
+  `git ls-remote rad refs/heads/pages` that the seed materialised the ref,
+  and fails if it did not.
+- After pushing, `bin/publish` tells Pages to redeploy: the `PUT` described
+  in Constraints, body `https://seed.weforge.build/<rid>.git`. The site
+  root is `https://pentaxis93.dev/` by default and overridable, scheme
+  included, for first deploy and for the window before the domain's address
+  records move. No credential is involved. The script distinguishes nothing
+  answering from a refusal: on a DNS failure, connection refused or timeout
+  it says the branch is published and Pages will pick it up, and exits
+  zero; on any HTTP response other than success it prints the status and
+  body and exits non-zero. Whether the Pages service also redeploys on its
+  own when the seed receives a push, as Garden does, is the infra unit's
   decision; this script works either way.
-- A check, runnable locally, renders the site and fails on validation
-  errors. The builder adds it to whatever the repository uses for checks.
+- A check, runnable locally, renders the site, fails on validation errors,
+  and fails if the rendered page has a link whose `href` is empty or lacks
+  a scheme, since the identity paragraph is edited as HTML and escapes the
+  register's validation. The builder adds it to whatever the repository
+  uses for checks.
 
 ### DNS
 
