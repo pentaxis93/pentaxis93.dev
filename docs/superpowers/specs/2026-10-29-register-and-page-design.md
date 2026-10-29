@@ -158,9 +158,11 @@ endpoint on 2026-10-29; "private" above means the seed did not serve it.
   page's head links it with
   `<link rel="alternate" type="application/toml" href="/projects.toml">`.
 - A check, runnable locally, renders the site, fails on validation errors,
-  and fails if the rendered page has a link whose `href` is empty or lacks
-  a scheme, since the identity paragraph is edited as HTML and escapes the
-  register's validation. The builder adds it to whatever the repository
+  and fails if the rendered page has an `<a>` whose `href` is missing, empty
+  or lacks a scheme, since the identity paragraph is edited as HTML and
+  escapes the register's validation. The head's `<link>` elements are fixed
+  in the template and point at the site's own root-relative files, so they
+  are not scanned. The builder adds it to whatever the repository
   uses for checks.
 
 ## Left to the builder
