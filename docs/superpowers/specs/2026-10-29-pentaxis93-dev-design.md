@@ -1,0 +1,267 @@
+# pentaxis93.dev: design
+
+Date: 2026-10-29. Status: approved for planning once pentaxis93 signs off.
+
+## Intent
+
+pentaxis93.dev is a one-screen calling card for pentaxis93's public hacker
+identity, and the canonical register of every project and code repository
+pentaxis93 has, wherever it lives. The register is hand-maintained because the
+forges drift: GitHub still shows a README that points at projects that have
+moved and been archived, and the Radicle repositories have attics and retired
+members of their own. When the forges disagree, this file is the truth.
+
+This is the MVP. The domain is expected to grow, probably toward a lab
+notebook, over months and years. Nothing in this design prepares for that
+beyond not getting in its way.
+
+It is also the first tenant of WeForge Pages, the git-pages service that a
+separate unit in weforge-infra will stand up. The site does not depend on
+that unit to be built, only to be served.
+
+## Goals
+
+- One page that says who pentaxis93 is, as a hacker, and lists every project.
+- A register a person or an agent can edit by hand in one file, and that an
+  agent can read to answer "what projects exist and where are they".
+- Retired and archived projects stay in the register, visibly set back, because
+  they are part of the body of work.
+- Publishable today to a `pages` branch; live the moment WeForge Pages exists.
+
+## Non-goals
+
+- No writing, blog, feed, or second page.
+- No generation from GitHub or Radicle APIs. The forges are not consulted at
+  build time.
+- No analytics, no JavaScript, no framework, no CSS toolchain.
+- No forge-provided subdomains; the site has one name, pentaxis93.dev.
+
+## Anti-goals
+
+- A page that lies about what pentaxis93 considers a project. If the register
+  and a forge disagree, the register wins; the build never "corrects" it.
+- A build that needs anything installed beyond Python 3.11 and git.
+- Scaffolding for the future lab notebook. Nothing speculative lands.
+
+## Constraints
+
+- The repository lives on WeForge, added with `weforge init`, as the
+  pentaxis93 repositories do. Its canonical branch is `main`.
+- Served by git-pages on WeForge Pages. git-pages accepts a site either by
+  shallow cloning a branch from a clone URL, or as an uploaded tar or zip
+  archive, and serves the tree as-is.
+- The clone route does not work for a `pages` branch on Radicle. The WeForge
+  seed serves registered repositories for `git clone` over HTTPS at
+  `https://seed.weforge.build/<rid>.git`, but exposes only the canonical
+  default branch as `refs/heads/main`; every other branch appears only under
+  `refs/namespaces/<delegate-did>/refs/heads/...`. git-pages clones exactly
+  `refs/heads/<branch>` (go-git, single branch, depth 1), so it cannot see a
+  `pages` branch there. Verified 2026-10-29 against the seed and git-pages
+  `src/fetch.go`. This site therefore publishes by archive upload, which
+  git-pages treats as a separate path with no clone and no branch check. The
+  finding also bears on the WeForge Pages unit and is recorded there.
+- Authorization for a custom domain on git-pages is a DNS TXT record at
+  `_git-pages-challenge.pentaxis93.dev` holding `SHA256("pentaxis93.dev <token>")`,
+  and the publisher sending `Authorization: Pages <token>` with the `PUT`.
+  This rule covers archive uploads. The token is a secret the publisher
+  holds; it never enters the repository.
+- Python 3.11 is the floor, matching pentaxis93-commons. `tomllib` is in the
+  standard library from 3.11.
+
+## Approaches
+
+### Serving
+
+Three ways were considered; pentaxis93 chose the third.
+
+1. **Pages v0 on the seed.** Generalise Gazette's puller, which checks a
+   `pages` branch out of a Radicle node's storage after verifying the commit's
+   signature and ancestry, into a configured list of repositories and names
+   on the seed guest. Smallest infra change that keeps everything on WeForge,
+   but a bespoke service that real Pages would later replace.
+2. **GitHub Pages as a bridge.** Mirror the repository to GitHub and point
+   the domain there. Live within the hour, no infra. Puts the canonical
+   register's front door on the forge pentaxis93 just said gets sloppy, and
+   DNS and the deploy both move again later.
+3. **WeForge Pages on git-pages (chosen).** Install git-pages, an open-source
+   static site server written for Git forges (Go, 0-clause BSD, packaged in
+   nixpkgs, Nix flake upstream, active as of today), as a new tenant on
+   metal-1. It publishes from a clone URL with one HTTP request and
+   authorizes custom domains by DNS, and takes a site as an uploaded
+   archive, so it works with Radicle, which has no webhooks and does not
+   expose non-default branches to a plain clone. Chosen because it builds the thing WeForge actually wants from
+   the beginning and nothing is thrown away. The cost is a one-to-two-day
+   unit in weforge-infra, designed separately, that this site waits on only
+   to go live.
+
+### Building the page
+
+Three ways were considered; the first is the designer's call and pentaxis93
+accepted it.
+
+1. **A TOML register, one HTML template, a Python script (chosen).** The
+   register is data that agents can read without parsing HTML; the page is
+   rendered from it. Standard library only. One script, one template, one
+   data file.
+2. **Hand-written HTML, the list in the markup.** Simplest possible, but the
+   register is then only readable by rendering or by reading HTML, and every
+   edit is a markup edit.
+3. **A static site generator.** Hugo, Zola or similar. Brings a toolchain and
+   a theme for one page, and prepares for a notebook that is explicitly not
+   today's work.
+
+## What is decided
+
+### The page
+
+One screen, top to bottom:
+
+1. The avatar. The image is pentaxis93's GitHub account avatar (the bald,
+   grinning, cyber-suited cartoon with code in the glasses), fetched once
+   from `https://avatars.githubusercontent.com/u/13393192?v=4&s=460` and
+   committed to the repository as a file, so the page never depends on
+   GitHub at serve time.
+2. The name, `pentaxis93`.
+3. The line, verbatim: *Before enlightenment: write code, fix bugs. After
+   enlightenment: write code, fix bugs.*
+4. One short paragraph of hacker identity. It is drawn from the former
+   GitHub README ("Building agent infrastructure, discipline before code")
+   and from WeForge: an open-source forge on Radicle with no accounts, where
+   every issue, patch and review is signed by the key that made it, and an
+   agent-staffed newspaper reports on what is built there. The builder writes
+   the paragraph; pentaxis93 edits it as text in the template. It links to
+   weforge.build and to the WeForge repository.
+5. The register, grouped as below.
+
+Retired and attic entries render in the same list as the active ones, but
+visibly set back: lower contrast, and ordered after the active entries within
+their group. The builder chooses how, within "clearly secondary, still
+readable, still linked".
+
+The page must read well at phone width and in both light and dark colour
+schemes, with inline CSS and no JavaScript. It carries a `<title>`, a
+description meta tag, and the avatar as its icon. Nothing else is required
+of the markup.
+
+### The register
+
+`projects.toml` at the repository root is the source of truth. It is an array
+of `[[project]]` tables. Each has:
+
+| Field | Meaning |
+|---|---|
+| `name` | The project's name as shown. |
+| `line` | One sentence on what it is. |
+| `group` | One of `weforge`, `pentaxis93`, `tesserine`, `earlier`. |
+| `status` | One of `active`, `attic`, `retired`. |
+| `homes` | A list of `{ kind, url }` tables. `kind` is one of `weforge`, `github`, `site`. |
+| `note` | Optional. A short remark, such as "retired 2026-10-22, replaced by docket". |
+
+Groups render in the order WeForge, pentaxis93, Tesserine, earlier, with a
+short heading each. Tesserine is its own group because it was its own
+ecosystem, with an organisation and a constitution, before WeForge. Within a group, active entries come first in file order, then
+attic, then retired. A project with several homes shows each as a link
+labelled by its kind. A `weforge` home's URL is the Explorer page for the
+repository, `https://weforge.build/rad:<rid>`, which resolves today. A project with no public home, which exists because
+several of pentaxis93's repositories on WeForge are private, still appears,
+with its line and no link, marked private. (Designer's call: listing private
+repositories by name is fine; nothing about them is secret but their
+contents. pentaxis93 can strike any entry.)
+
+The render script validates the file: unknown fields, missing required
+fields, unknown `group`, `status` or `kind` values, and two entries with the
+same `name` in the same group all fail the build with a message naming the
+entry. Names may repeat across groups: the archived `commons` on GitHub and
+Tesserine's `commons` are different projects and keep their own names. A failed build leaves the
+`pages` branch untouched.
+
+### Seed content
+
+The builder seeds `projects.toml` from what today's reconnaissance found, and
+pentaxis93 prunes it. The seed, with the homes found:
+
+**WeForge, active:** weforge (`rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr`, site
+weforge.build), weforge-explorer (`rad:zfDzx7HXQQjT1x9ue1iMyHsjydQy`),
+weforge-commons (`rad:z4AwmzGV2fgzyck7sCvy8cwNqeJpY`), weforge-docket
+(`rad:z4De6Hp2tRvKbzFq85uyybQucNnii`), gazette-works
+(`rad:z3uwKPq1r8VKRzdvFBNmyJbBouZUW`, site gazette.weforge.build),
+weforge-infra (private), weforge-internal (private), weforge-method (private).
+
+**WeForge, retired or attic:** weforge-commons-attic, weforge-gylf-ops
+(retired 2026-10-22), weforge-proposals (retired 2026-10-27, replaced by
+weforge-commons ADRs), weforge-speckit-weforge-attic (retired 2026-10-28),
+weforge-weforge (retired, moved to weforge), weforge-weforge-ops (retired
+2026-10-22), weforge-work-attic. All private as found.
+
+**pentaxis93, active:** pentaxis93.dev (this site), pentaxis93-commons,
+pentaxis93-nix-config (`rad:z4CJuBukmtGdmNLCdVSGj5dRAWn5s`, public),
+pentaxis93-dotfiles, pentaxis93-library, pentaxis93-library-originals,
+pentaxis93-babbie-ops, pentaxis93-fixture, vane (local only, no remote yet).
+Private unless noted.
+
+**Tesserine, on GitHub, all archived:** groundwork, runa, agentd, commons,
+base, gazette, agent-protocols, example-hello.
+
+**Earlier, on the pentaxis93 GitHub account:** aiandi (archived; site aiandi.dev), oracy and oracy-python
+(archived), loadout, principles, commons, dotfiles, second-brain-gtd
+(archived), mint, runa-orig, rice, exoskeleton, 5th-avegallery (site
+5th-avegallery.vercel.app), and the forks brass-birmingham and
+skills-supply. The builder sets archived ones to `retired`, the rest to
+`active`, and writes each `line` from the forge description where one exists.
+
+Which public Radicle repositories exist was checked against the seed's clone
+endpoint today; "private" above means the seed did not serve it.
+
+### Build and publish
+
+- `bin/render` (Python, standard library) reads `projects.toml` and
+  `site/index.html.template` or equivalent, writes the finished page and
+  copies static files (the avatar, a favicon if any) into an output
+  directory. The builder decides file names and how the template is filled;
+  no templating library.
+- `bin/publish` builds, then commits the output tree as the next commit on
+  the `pages` branch, as a history that continues from the previous `pages`
+  commit (an orphan root the first time), and pushes `pages` to WeForge. The
+  `pages` branch holds only the served files. It is never merged into
+  `main`. It is the signed record of what was published, as Gazette's
+  `pages` branch is for its site; Pages does not read it today (see
+  Constraints), but it costs little and is there if Pages learns to.
+- After pushing, `bin/publish` uploads the same tree to Pages: a `PUT` to
+  the site's root with a tar archive of the `pages` tree as the body
+  (`Content-Type: application/x-tar`) and the Pages token in the
+  `Authorization` header. The site root is `https://pentaxis93.dev/` by
+  default and overridable, for the window before the domain's address
+  records move. `bin/publish` reads the token from an environment variable
+  or a file outside the repository, and skips the upload with a clear
+  message when no token is set, so the branch can be published before Pages
+  exists.
+- A check, runnable locally, renders the site and fails on validation
+  errors. The builder adds it to whatever the repository uses for checks.
+
+### DNS
+
+pentaxis93 owns the records. Two are needed when Pages is ready: the address
+records for pentaxis93.dev pointing at the Pages tenant, and the
+`_git-pages-challenge` TXT record. The site design does not depend on them.
+
+## Left to the builder
+
+- Template mechanics, file layout under `site/`, output directory name.
+- The exact visual treatment: type, spacing, how "set back" is achieved,
+  how homes are labelled, the group headings' wording.
+- The identity paragraph's wording, within the sources named above.
+- Favicon handling, if any.
+- How tests are written; the check must exist, its form is open.
+- README content for the repository, and `AGENTS.md`/`CLAUDE.md` if the
+  builder wants them, following the pattern of the sibling pentaxis93
+  repositories.
+
+## Not this design
+
+- The WeForge Pages unit (git-pages tenant on metal-1, edge routing, VM
+  test, backup) is designed and planned in weforge-infra. That design must
+  take the Radicle branch finding above into account: on WeForge, Pages
+  publishes by archive upload, or from a repository whose default branch is
+  the site, until the seed exports other branches.
+- Forge-provided subdomains on Pages.
+- Anything the domain becomes after this page.
