@@ -1,0 +1,405 @@
+# The register of pentaxis93's projects. `register render` validates it and
+# renders the page from it; see README.md for the fields.
+
+# WeForge
+
+[[project]]
+name = "weforge"
+description = "WeForge client and seed services"
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
+         { kind = "site", url = "https://weforge.build" }]
+
+[[project]]
+name = "weforge-explorer"
+description = "WeForge website and Explorer"
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:zfDzx7HXQQjT1x9ue1iMyHsjydQy" }]
+
+[[project]]
+name = "weforge-commons"
+description = "WeForge decisions and conventions"
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4AwmzGV2fgzyck7sCvy8cwNqeJpY" }]
+
+[[project]]
+name = "weforge-docket"
+description = "Nightly issue loop for WeForge"
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4De6Hp2tRvKbzFq85uyybQucNnii" }]
+
+[[project]]
+name = "gazette-works"
+description = "The WeForge Gazette"
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z3uwKPq1r8VKRzdvFBNmyJbBouZUW" },
+         { kind = "site", url = "https://gazette.weforge.build" }]
+
+[[project]]
+name = "weforge-infra"
+description = "WeForge infrastructure as code"
+group = "weforge"
+status = "active"
+homes = []
+repository = "rad:z4UfkCMB1pmskpWMQUutj8yr7aLF3"
+note = "private on WeForge"
+
+[[project]]
+name = "weforge-internal"
+description = "Running WeForge"
+group = "weforge"
+status = "active"
+homes = []
+repository = "rad:z3dAKigw9d31yebBYECBqDH7nDHEc"
+note = "private on WeForge"
+
+[[project]]
+name = "weforge-method"
+description = "Methodology adapters for agent harnesses"
+group = "weforge"
+status = "active"
+homes = []
+repository = "rad:z2LuffJQq988nTwt4xePkdaD8kpYE"
+note = "private on WeForge"
+
+[[project]]
+name = "weforge-commons-attic"
+description = "Retired first attempt at a public commons, replaced by weforge-commons"
+group = "weforge"
+status = "attic"
+homes = []
+repository = "rad:z6k5SHCkrAeE5ZMJiURaLvBkEN3c"
+note = "private on WeForge"
+
+[[project]]
+name = "weforge-speckit-weforge-attic"
+description = "Retired Spec Kit extension, replaced by WeForge Method"
+group = "weforge"
+status = "retired"
+homes = []
+repository = "rad:z4RxmYmq46bwrPmXYMhtMxAx4e8QB"
+note = "private on WeForge; retired 2026-10-28"
+
+[[project]]
+name = "weforge-v2-attic"
+description = "Earlier WeForge code, replaced by weforge"
+group = "weforge"
+status = "retired"
+homes = []
+repository = "rad:z3fE3U8LRdvp5L7T6Kt6Ai4JBiMc2"
+note = "private on WeForge; retired 2026-10-01, replaced by weforge"
+
+[[project]]
+name = "weforge-weforge-ops"
+description = "WeForge operations center"
+group = "weforge"
+status = "retired"
+homes = []
+repository = "rad:z3ndq6bqb61mu7hUwfwFjZDZNJEJb"
+note = "private on WeForge; retired 2026-10-22"
+
+[[project]]
+name = "weforge-work-attic"
+description = "Retired work planning, replaced by weforge-ecosystem"
+group = "weforge"
+status = "attic"
+homes = []
+repository = "rad:z5FC16HK8tZVyRCmuugFxsAwsUiU"
+note = "private on WeForge"
+
+[[project]]
+name = "weforge-attic"
+description = "WeForge — sovereign home of the WeForge family: strategy corpus and the family roadmap root"
+group = "weforge"
+status = "retired"
+homes = []
+repository = "rad:z3Wc9jYEoyPA4X6BrmZmkeZr3MHaU"
+note = "private on WeForge; the first repository to bear the bare name weforge"
+
+# pentaxis93
+
+[[project]]
+name = "pentaxis93-pentaxis93.dev"
+description = "pentaxis93's home page and project register"
+group = "pentaxis93"
+status = "active"
+homes = [{ kind = "site", url = "https://pentaxis93.dev" }]
+
+[[project]]
+name = "pentaxis93-nix-config"
+description = "NixOS configuration for pentaxis93's machines"
+group = "pentaxis93"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4CJuBukmtGdmNLCdVSGj5dRAWn5s" }]
+
+[[project]]
+name = "pentaxis93-commons-v2-attic"
+description = "Shared conventions and standards"
+group = "pentaxis93"
+status = "retired"
+homes = []
+repository = "rad:z2reN9XFdJgQmSbh23KUp9va689YJ"
+note = "private on WeForge; retired 2026-10-29"
+
+[[project]]
+name = "pentaxis93-dotfiles"
+description = "Personal dotfiles"
+group = "pentaxis93"
+status = "active"
+homes = []
+repository = "rad:z22zEcMkDezFezCdr3wvNvA2KZZ92"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-library"
+description = "Reference library for coding agents"
+group = "pentaxis93"
+status = "active"
+homes = []
+repository = "rad:z3CKpnsm2h5Vp9QC15NMWMfdTUVTS"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-library-originals"
+description = "Reference library EPUB originals"
+group = "pentaxis93"
+status = "active"
+homes = []
+repository = "rad:z3M7UtHJWqiuMsWkt9onjWZJa89YP"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-babbie-ops"
+description = "Babbie host configuration and recovery"
+group = "pentaxis93"
+status = "active"
+homes = []
+repository = "rad:z3JziWtUUNHnQpkWwN7dzXu8aeofd"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-fixture"
+description = "Reproducible execution environments"
+group = "pentaxis93"
+status = "active"
+homes = []
+repository = "rad:z3Ftzuo54C5QXKaoFYGFNBHV5ovY9"
+note = "private on WeForge"
+
+[[project]]
+name = "vane"
+description = "WeForge's opportunity scout, in design"
+group = "pentaxis93"
+status = "active"
+homes = []
+note = "local only, no remote yet"
+
+[[project]]
+name = "pentaxis93"
+description = "pentaxis93's GitHub profile"
+group = "pentaxis93"
+status = "active"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/pentaxis93" }]
+
+[[project]]
+name = "pentaxis93-commons-attic"
+description = "Shared conventions and standards"
+group = "pentaxis93"
+status = "retired"
+homes = []
+repository = "rad:z2bX552dbPkTnS5aj7GSxgFAXQxvX"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-dotfiles-attic"
+description = "Personal dotfiles"
+group = "pentaxis93"
+status = "retired"
+homes = []
+repository = "rad:zk8PT6edkKjTynVpUytMonMYN63P"
+note = "private on WeForge"
+
+[[project]]
+name = "pentaxis93-principles-attic"
+description = "Universal principles"
+group = "pentaxis93"
+status = "retired"
+homes = []
+repository = "rad:znBWse835gPA69GqNEiD6DvKbohP"
+note = "private on WeForge"
+
+# Tesserine
+
+[[project]]
+name = "groundwork"
+description = "Contributor methodology for runa"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/groundwork" }]
+
+[[project]]
+name = "runa"
+description = "Cognitive methodology runtime"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/runa" }]
+
+[[project]]
+name = "agentd"
+description = "Ephemeral agent containers"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/agentd" }]
+
+[[project]]
+name = "commons"
+description = "Tesserine constitution and contracts"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/commons" }]
+
+[[project]]
+name = "base"
+description = "Tesserine reference container image"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/base" }]
+
+[[project]]
+name = "gazette"
+description = "Newspaper methodology for runa"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/gazette" }]
+
+[[project]]
+name = "agent-protocols"
+description = "Cognitive protocol standard, draft"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/agent-protocols" }]
+
+[[project]]
+name = "example-hello"
+description = "Tesserine smoke test"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/example-hello" }]
+
+[[project]]
+name = ".github"
+description = "Tesserine organisation profile"
+group = "tesserine"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/tesserine/.github" }]
+
+# Earlier
+
+[[project]]
+name = "aiandi"
+description = "Blog about working with AI"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/aiandi" },
+         { kind = "site", url = "https://aiandi.dev" }]
+
+[[project]]
+name = "oracy"
+description = "Durable voice notes"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/oracy" }]
+
+[[project]]
+name = "oracy-python"
+description = "Voice capture with Whisper, in Python"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/oracy-python" },
+         { kind = "site", url = "https://oracy.app" }]
+
+[[project]]
+name = "loadout"
+description = "Skill manager for AI coding tools"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/loadout" }]
+
+[[project]]
+name = "principles"
+description = "Domain-neutral principles corpus"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/principles" }]
+
+[[project]]
+name = "commons"
+description = "Conventions for the pentaxis93 projects"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/commons" }]
+
+[[project]]
+name = "dotfiles"
+description = "My home"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/dotfiles" }]
+
+[[project]]
+name = "second-brain-gtd"
+description = "Obsidian second brain with Claude Code skills"
+group = "earlier"
+status = "retired"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/second-brain-gtd" }]
+
+[[project]]
+name = "mint"
+description = "Vendor-agnostic skill creator"
+group = "earlier"
+status = "active"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/mint" }]
+
+[[project]]
+name = "runa-orig"
+description = "Make agent methodology structural, not instructional."
+group = "earlier"
+status = "active"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/runa-orig" }]
+
+[[project]]
+name = "rice"
+description = "Terminal environment for headless servers"
+group = "earlier"
+status = "active"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/rice" }]
+
+[[project]]
+name = "5th-avegallery"
+description = "Website for 5th Avenue Gallery"
+group = "earlier"
+status = "active"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/5th-avegallery" },
+         { kind = "site", url = "https://5th-avegallery.vercel.app" }]
+
+[[project]]
+name = "brass-birmingham"
+description = "Digital adaptation of the Brass: Birmingham board game — 2-4 player hotseat multiplayer"
+group = "earlier"
+status = "attic"
+homes = [{ kind = "github", url = "https://github.com/pentaxis93/brass-birmingham" }]
+note = "fork"
+
+[[project]]
+name = "skills-supply"
+description = "Manage AI agent skills across Claude Code, Codex, OpenCode, and others using agents.toml"
+group = "earlier"
+status = "retired"
+homes = []
+repository = "github:pentaxis93/skills-supply"
+note = "fork of 803/skills-supply, archived on GitHub and not linked"

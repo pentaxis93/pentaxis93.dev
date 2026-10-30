@@ -1,0 +1,61 @@
+# pentaxis93.dev
+
+The source of [pentaxis93.dev](https://pentaxis93.dev): pentaxis93's calling
+card, and a register of every project pentaxis93 has made, wherever it lives.
+The page is one screen: the avatar, the name, a short paragraph, then the
+projects grouped as WeForge, pentaxis93, Tesserine and Earlier, each with
+links to its homes. The same register is served as data at `/projects.toml`,
+so an agent can read it without parsing HTML.
+
+## The register
+
+[`projects.toml`](projects.toml) lists every project, and the page is
+rendered from it. Each project is a `[[project]]` table:
+
+| Field | Meaning |
+|---|---|
+| `name` | The project's name as shown. |
+| `description` | What it is: a copy of the repository's own description. |
+| `group` | `weforge`, `pentaxis93`, `tesserine` or `earlier`. |
+| `status` | `active`, `attic` or `retired`. Attic and retired entries are listed after active ones in their group, set back in a quieter colour. |
+| `homes` | A list of `{ kind, url }` tables. `kind` is `weforge`, `github` or `site`; `url` starts with `https://`, and a `weforge` home is the repository's Explorer page, `https://weforge.build/rad:<rid>`. |
+| `repository` | Optional, and only on an entry with no `weforge` or `github` home. The repository the entry is: `rad:<id>` for a Radicle repository, such as a private one, or `github:<owner>/<name>` for a GitHub repository the page does not link. |
+| `note` | Optional. A short remark shown beside the links, such as `fork`. |
+
+The page shows only what a visitor can reach: each project's name, its
+description and its links. An entry with no homes, such as a private
+repository on WeForge or one that exists only on a local machine, stays in
+`projects.toml` and is left off the page. It must have a `note` saying why,
+so the file remains a complete answer. To show a project, give it a public
+home.
+
+The [design](docs/superpowers/specs/2026-10-29-register-and-page-design.md)
+records why the register is shaped this way.
+
+## Render and preview
+
+The tooling is one Rust program, `register`, built with Rust 1.98.0, which
+`rust-toolchain.toml` selects. The preview uses Python's built-in web server.
+
+```sh
+cargo run -- render                     # writes public/index.html, avatar.jpg, projects.toml
+python3 -m http.server -d public        # preview at http://localhost:8000/
+```
+
+`cargo run -- render` validates the register first. Every problem, such as
+an unknown field, a missing `note` or a duplicate name within a group, is
+reported with the entry it belongs to, and nothing is written. It also
+refuses to write into an output directory that holds files it did not create,
+so nothing stray is ever published with the page.
+`cargo run -- render --out DIR` renders somewhere other than `public/`.
+
+The page itself is [`site/index.html.template`](site/index.html.template):
+plain HTML with inline CSS, where `$register` marks the place of the rendered
+list. The paragraph about pentaxis93 is edited there as HTML. Because `$`
+marks a placeholder, a literal dollar sign is written `$$`.
+
+## Publishing
+
+Publishing to pentaxis93.dev is not built yet. The
+[arc](docs/superpowers/specs/2026-10-29-pentaxis93-dev-design.md) describes
+how the rendered output will be published.
