@@ -153,9 +153,10 @@ In order:
    publish of its that the seed has not taken yet. With neither, the commit
    is an orphan root. When they have diverged, as when a publish from this
    machine never reached the seed and another delegate has published
-   since, it refuses, names both commits and says how to recover: sync the
-   unpublished commit, or, once the delegate confirms it was never live,
-   move its own `pages` back to the seed's.
+   since, it refuses, names both commits and says how to recover: move its
+   own `pages` back to the seed's. Syncing the unpublished commit instead
+   would not help: while two delegates' `pages` have diverged, the seed
+   cannot move its canonical `pages` for any of them.
 4. **Makes no commit** when the rendered tree equals the parent's tree, and
    goes on to push and confirm the parent if the seed does not serve it
    yet. When the seed already serves it, it says so, naming the seed's

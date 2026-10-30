@@ -325,7 +325,12 @@ fn refuses_without_the_pages_rule() {
     let line = refused(&f, &rad, &f.options());
     assert_has(
         &line,
-        &["xyz.radicle.crefs", "refs/heads/pages", "rad id update"],
+        &[
+            "xyz.radicle.crefs",
+            "refs/heads/pages",
+            "rad id update",
+            "rad id accept",
+        ],
     );
 }
 
@@ -511,7 +516,15 @@ fn diverged_pages_are_refused() {
     assert_ne!(o, s);
     let problems = publish(&f.work, &f.rad(), &f.options()).unwrap_err().0;
     assert_eq!(problems.len(), 1, "{problems:?}");
-    assert_has(&problems[0], &[&o, &s, "rad sync", "git push --force"]);
+    assert_has(
+        &problems[0],
+        &[
+            &o,
+            &s,
+            &format!("git push --force rad {s}:refs/heads/pages"),
+        ],
+    );
+    assert!(!problems[0].contains("rad sync"), "{}", problems[0]);
     assert_eq!(pages(&f.node), Some(o.clone()));
     assert_eq!(pages(&f.work), Some(o));
     assert_eq!(pages(&f.seed), Some(s));
@@ -575,4 +588,19 @@ fn the_index_is_not_rewritten() {
     let index = fs::read(f.work.join(".git/index")).unwrap();
     publish(&f.work, &f.rad(), &f.options()).unwrap();
     assert_eq!(fs::read(f.work.join(".git/index")).unwrap(), index);
+}
+
+#[test]
+fn refuses_a_worktree_on_the_pages_branch() {
+    let f = fixture();
+    git(&f.work, &["branch", "pages"]);
+    let live = f.tmp.path().join("live");
+    git(&f.work, &["worktree", "add", "-q", path(&live), "pages"]);
+    let problems = publish(&f.work, &f.rad(), &f.options()).unwrap_err().0;
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_has(&problems[0], &["pages branch", path(&live)]);
+    assert_eq!(pages(&f.work), Some(f.head.clone()));
+    assert_eq!(git(&live, &["status", "--porcelain"]), "");
+    assert_eq!(pages(&f.node), None);
+    assert_eq!(pages(&f.seed), None);
 }

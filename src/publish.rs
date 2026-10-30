@@ -61,14 +61,9 @@ fn listed<'a>(listing: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
-/// Refuse anything but a clean checkout of the seed's `main`, with the
-/// `pages` rule in an identity the seed has.
-fn check(
-    root: &Path,
-    git: &Git,
-    radicle: &dyn Radicle,
-    options: &Options,
-) -> Result<Checked, String> {
+/// Refuse a checkout with changes, or one where a branch publishing moves is
+/// checked out.
+fn checkout(git: &Git) -> Result<(), String> {
     if !git
         .run(&["--no-optional-locks", "status", "--porcelain"])?
         .is_empty()
@@ -84,6 +79,31 @@ fn check(
                 .to_owned(),
         );
     }
+    let worktrees = git.run(&["worktree", "list", "--porcelain"])?;
+    let mut at = None;
+    for line in worktrees.lines() {
+        if let Some(path) = line.strip_prefix("worktree ") {
+            at = Some(path);
+        } else if line == "branch refs/heads/pages" {
+            return Err(format!(
+                "the pages branch is checked out in the worktree at {}, which publishing \
+                 would move; check out another branch there and publish again",
+                at.unwrap_or("another path")
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Refuse anything but a clean checkout of the seed's `main`, with the
+/// `pages` rule in an identity the seed has.
+fn check(
+    root: &Path,
+    git: &Git,
+    radicle: &dyn Radicle,
+    options: &Options,
+) -> Result<Checked, String> {
+    checkout(git)?;
     let rid = radicle.rid(root)?;
     let node = git
         .run(&["remote", "get-url", "--push", "rad"])
@@ -134,7 +154,9 @@ fn check(
             "the identity has no xyz.radicle.crefs rule for refs/heads/pages, so the seed \
              would not serve pages; add it with rad id update --title \"Configure pages \
              canonical branch\" --payload xyz.radicle.crefs rules '{ \"refs/heads/pages\": \
-             { \"allow\": \"delegates\", \"threshold\": 1 } }', run rad sync, and publish again"
+             { \"allow\": \"delegates\", \"threshold\": 1 } }', have a second delegate \
+             accept it with rad id accept, since an identity change needs a majority of the \
+             delegates, run rad sync, and publish again"
                 .to_owned(),
         );
     }
@@ -198,9 +220,9 @@ fn parent(git: &Git, checked: &Checked) -> Result<Option<String>, String> {
                 return Err(format!(
                     "this delegate's pages {own} and the seed's pages {seed} have diverged, \
                      as when a publish from here never reached the seed and another was made \
-                     since; send {own} to the seed with rad sync, or, once you are sure it was \
-                     never live, move your pages back with \
-                     git push --force rad {seed}:refs/heads/pages, and publish again"
+                     since; while both stand, the seed cannot move pages for any delegate, so \
+                     move yours back to the seed's with \
+                     git push --force rad {seed}:refs/heads/pages and publish again"
                 ));
             }
         }
