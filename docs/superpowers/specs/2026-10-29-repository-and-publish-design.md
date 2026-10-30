@@ -2,11 +2,12 @@
 
 Date: 2026-10-29. Status: carried forward from the arc's first draft, where
 it was reviewed. Designed in its turn, after unit 1; not yet approved for
-planning.
+planning. Revised 2026-10-30, when Pages moved to publishing what a
+repository declares.
 
 Unit 2 of the [arc](2026-10-29-pentaxis93-dev-design.md). It puts the
 repository on WeForge and publishes what unit 1 renders to a canonical
-`pages` branch, then asks Pages to redeploy. It honours the arc's contracts
+`pages` branch, which Pages' poll deploys. It honours the arc's contracts
 between units.
 
 ## Constraints
@@ -17,7 +18,8 @@ between units.
   other pentaxis93 repositories. Its canonical branch is `main`. It must be
   public: Pages clones it from the seed with no credential.
 - The `pages` rule is added once, by a delegate, and takes effect when the
-  proposal reaches quorum, which with one delegate is immediately:
+  proposal reaches quorum, which with three delegates and a threshold of 1
+  is immediately:
 
   ```sh
   rad id update --title "Configure pages canonical branch" \
@@ -25,6 +27,10 @@ between units.
   rad sync
   ```
 
+- `.weforge/config.toml` and `.weforge/pages.toml` are already on `main`,
+  landed by [publish by declaration](2026-10-30-declared-pages-design.md);
+  they declare the site to Pages. `config.toml` is kept by hand until
+  weforge issue 1a00a38 makes `weforge init` write it.
 - Once the repository has a RID, the `pentaxis93-pentaxis93.dev` entry in
   `projects.toml` gains its `weforge` home, and `register descriptions` reads its
   description from the repository from then on.
@@ -44,22 +50,19 @@ between units.
   published, as Gazette's `pages` branch is for its site.
 - The builder adds the `pages` rule as the first step of setting the
   repository up on WeForge, after `weforge init`. The seed exposes
-  `refs/heads/pages` only after the first push to it, so `bin/publish`
-  checks the rule, not the ref, before pushing: it reads
-  `rad inspect --identity` and refuses with a message that names the rule
-  when `xyz.radicle.crefs` has no entry for `refs/heads/pages`. After pushing
-  it confirms with `git ls-remote rad refs/heads/pages` that the seed
-  materialised the ref, and fails if it did not.
-- After pushing, `bin/publish` sends the arc's redeploy `PUT`, body
-  `https://seed.weforge.build/<rid>.git`. The site root is
-  `https://pentaxis93.dev/` by default and overridable, scheme included, for
-  the first deploy over plain HTTP. No credential is involved. The script
-  distinguishes nothing answering from a refusal: on a DNS failure,
-  connection refused or timeout it says the branch is published and that
-  Pages' poll will deploy it if the site already exists, and exits zero;
-  on any HTTP response other than success it prints the status and body
-  and exits non-zero. A first deploy needs the `PUT` to answer: the poll
-  visits only sites that exist.
+  `refs/heads/pages` only after the first push to it, and a `pages` pushed
+  before its rule is accepted needs one more pushed commit to become
+  canonical, so `bin/publish` checks the rule, not the ref, before pushing:
+  it reads `rad inspect --identity` and refuses with a message that names
+  the rule when `xyz.radicle.crefs` has no entry for `refs/heads/pages`.
+  After pushing it confirms with
+  `git ls-remote https://seed.weforge.build/<rid>.git refs/heads/pages`,
+  the top-level branch Pages reads, that the seed materialised the ref at
+  the pushed commit, and fails if it did not.
+- `bin/publish` sends nothing to Pages. Once the declaration on `main`
+  turns the site on, Pages' poll deploys the canonical `pages` tip on its
+  next run, which starts five minutes after the previous one ends; a slow
+  first fetch is recorded by the run after that.
 
 ## Left to the builder
 

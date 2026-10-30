@@ -79,6 +79,12 @@ marks a placeholder, a literal dollar sign is written `$$`.
 
 ## Publishing
 
-Publishing to pentaxis93.dev is not built yet. The
+The site is declared to WeForge Pages in [`.weforge/`](.weforge):
+`config.toml` names the seed and `pages.toml` turns the site on. Unit 2 adds
+`bin/publish`, which puts the rendered output on the `pages` branch and
+pushes it. Pages' poll then publishes it, usually within one or two runs
+five minutes apart, at
+`https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, and at pentaxis93.dev
+once unit 5 adds the domain. The
 [arc](docs/superpowers/specs/2026-10-29-pentaxis93-dev-design.md) describes
-how the rendered output will be published.
+each step.
