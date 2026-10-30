@@ -12,7 +12,9 @@ between units.
 ## Constraints
 
 - The repository lives on WeForge, added with `weforge init`, as the
-  pentaxis93 repositories do. Its canonical branch is `main`. It must be
+  pentaxis93 repositories do, and is named `pentaxis93-pentaxis93.dev`
+  (pentaxis93's decision, 2026-10-29), following the owner prefix of the
+  other pentaxis93 repositories. Its canonical branch is `main`. It must be
   public: Pages clones it from the seed with no credential.
 - The `pages` rule is added once, by a delegate, and takes effect when the
   proposal reaches quorum, which with one delegate is immediately:
@@ -23,8 +25,9 @@ between units.
   rad sync
   ```
 
-- Once the repository has a RID, the `pentaxis93.dev` entry in
-  `projects.toml` gains its `weforge` home.
+- Once the repository has a RID, the `pentaxis93-pentaxis93.dev` entry in
+  `projects.toml` gains its `weforge` home, and `bin/descriptions` reads its
+  description from the repository from then on.
 
 ## Build and publish
 
