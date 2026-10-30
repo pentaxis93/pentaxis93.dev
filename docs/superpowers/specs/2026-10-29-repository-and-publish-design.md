@@ -53,12 +53,13 @@ between units.
 - After pushing, `bin/publish` sends the arc's redeploy `PUT`, body
   `https://seed.weforge.build/<rid>.git`. The site root is
   `https://pentaxis93.dev/` by default and overridable, scheme included, for
-  the first deploy and for the window before the domain's address records
-  move. No credential is involved. The script distinguishes nothing
-  answering from a refusal: on a DNS failure, connection refused or timeout
-  it says the branch is published and Pages will pick it up, and exits
-  zero; on any HTTP response other than success it prints the status and
-  body and exits non-zero.
+  the first deploy over plain HTTP. No credential is involved. The script
+  distinguishes nothing answering from a refusal: on a DNS failure,
+  connection refused or timeout it says the branch is published and that
+  Pages' poll will deploy it if the site already exists, and exits zero;
+  on any HTTP response other than success it prints the status and body
+  and exits non-zero. A first deploy needs the `PUT` to answer: the poll
+  visits only sites that exist.
 
 ## Left to the builder
 

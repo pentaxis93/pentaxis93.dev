@@ -1,7 +1,8 @@
 # pentaxis93.dev: the arc
 
 Date: 2026-10-29. Status: approved by pentaxis93 as the arc. Each unit is
-designed and planned in its turn, from its own spec.
+designed and planned in its turn, from its own spec. Revised 2026-10-30,
+when unit 3 went live, with the terms it settled.
 
 ## Intent
 
@@ -17,7 +18,7 @@ notebook, over months and years. Nothing in this arc prepares for that beyond
 not getting in its way.
 
 It is also the first tenant of WeForge Pages, the git-pages service that a
-separate unit in weforge-infra will stand up. The site does not depend on
+separate unit stood up in weforge-infra. The site does not depend on
 that unit to be built, only to be served.
 
 ## Goals
@@ -78,8 +79,8 @@ Three ways were considered; pentaxis93 chose the third.
 | 4. Go-live | both, and DNS | 2 and 3 | the DNS records exist, the first deploy has landed over plain HTTP, a certificate is issued, and `https://pentaxis93.dev/` serves the page |
 
 Unit 1 stands alone: the register is the truth whether or not anything serves
-it. Unit 3 is designed under WeForge Method in weforge-infra; the contracts
-below are its brief from this side.
+it. Unit 3 was designed under WeForge Method in weforge-infra; the contracts
+below were its brief from this side and now record what it settled.
 
 - **1. Register and page:**
   [2026-10-29-register-and-page-design.md](2026-10-29-register-and-page-design.md).
@@ -114,34 +115,53 @@ These bind units 2, 3 and 4. A change to one changes this document first.
   applies the allowlist to any domain's index site. (The alternative, a
   `_git-pages-challenge` record plus a token, exists for publishers that
   upload archives, and is not needed here.)
-- **Redeploy.** `PUT` to the site's root with
+- **Redeploy.** Pages polls the seed every five minutes after its previous
+  run ends and redeploys a site whose canonical `pages` tip moved, so for a
+  site that already exists a push to the seed is enough; the first deploy
+  needs the `PUT` (below). A `PUT` to the site's root with
   `Content-Type: application/x-www-form-urlencoded` and the clone URL as the
-  body; git-pages reads the body as a clone URL only under that type.
-  Whether Pages also redeploys on its own when the seed receives a push, as
-  Garden does, is unit 3's decision; unit 2 works either way.
+  body redeploys at once; git-pages reads the body as a clone URL only
+  under that type. Unit 2's `PUT` is therefore the immediate path, not the
+  only one.
+- **Address.** The domain points at WeForge's public addresses, which edge
+  answers: for the apex pentaxis93.dev, `A 65.109.66.251` and
+  `AAAA 2a01:4f9:5a:434a::10`; a subdomain would instead carry a `CNAME` to
+  `pages.weforge.build`. Edge sends every name outside `weforge.build` that
+  no WeForge tenant declares to Pages, on ports 80 and 443, so the domain
+  needs no change in WeForge's configuration.
 - **First deploy.** Before the first deploy there is no certificate for
   pentaxis93.dev: Caddy's on-demand TLS asks git-pages whether it serves the
   domain, and git-pages (`src/proxy.go`) answers yes only once a site exists
-  for it. So the first redeploy request must reach git-pages over plain
-  HTTP, and the Pages tenant must accept it that way; `.dev` being
-  HSTS-preloaded binds browsers, not curl. Unit 3 owns that arrangement;
-  unit 2's publish script makes the site root overridable, scheme included.
+  for it. So the first `PUT` goes to `http://pentaxis93.dev/`, over plain
+  HTTP through edge, which Pages accepts; `.dev` being HSTS-preloaded binds
+  browsers, not curl. Unit 2's publish script makes the site root
+  overridable, scheme included.
+
+Unit 3 settled the redeploy, address and first-deploy terms in
+weforge-infra's WeForge Pages design, and its VM test proves them. Its
+operator gate on 2026-10-30 proved the live routing: a plain-HTTP `PUT` for
+an undeclared name reaches git-pages through edge. Unit 4 is their first
+live use.
 
 ## Unit 4: go-live
 
 pentaxis93 owns the records. When unit 3 is running and unit 2 has published:
 
-1. Add the `_git-pages-repository` TXT record holding the clone URL.
-2. Point the address records for pentaxis93.dev at the Pages tenant.
-3. Run `bin/publish` with the site root overridden to plain HTTP, as unit 3
-   provides, and confirm git-pages accepted the site.
+1. Add the TXT record `_git-pages-repository.pentaxis93.dev` with the value
+   `https://seed.weforge.build/<rid>.git`, keeping the RID's case: a
+   lowercased value can name a different repository.
+2. Set pentaxis93.dev's address records to `A 65.109.66.251` and
+   `AAAA 2a01:4f9:5a:434a::10`, replacing any it has.
+3. Once both resolve publicly (for example with `dig @1.1.1.1`), run
+   `bin/publish` with the site root overridden to `http://pentaxis93.dev/`,
+   and confirm its `PUT` answers 200. A `PUT` sent before the TXT record
+   resolves is refused with 401.
 4. Confirm a certificate is issued: `https://pentaxis93.dev/` serves the page
    and `https://pentaxis93.dev/projects.toml` serves the register.
-5. Run `bin/publish` once more with the default site root, to prove the
-   steady-state path.
-
-What unit 3 provides for step 3, and how the address records are written,
-are settled when unit 3 is designed; this section is revised then.
+5. Send the same `PUT` to `https://pentaxis93.dev/`, with `bin/publish` and
+   the default site root, and confirm it answers 200, to prove the HTTPS
+   path. Later redeploys need only the push: Pages' poll picks them up
+   within one five-minute interval and the update's runtime.
 
 ## Not this arc
 
