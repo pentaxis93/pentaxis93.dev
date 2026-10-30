@@ -247,7 +247,11 @@ struct GithubRepo {
 }
 
 /// Start `program`; see [`Runner`].
-fn run(program: &str, args: &[&str]) -> Result<(i32, String), String> {
+///
+/// # Errors
+///
+/// Why the program cannot start.
+pub fn run(program: &str, args: &[&str]) -> Result<(i32, String), String> {
     let output = Command::new(program)
         .args(args)
         .output()
@@ -277,44 +281,54 @@ fn path_segment(s: &str) -> String {
 }
 
 /// A program's message on one line.
-fn one_line(text: &str) -> String {
+pub(crate) fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The command lines a scripted runner was given.
+#[cfg(test)]
+pub(crate) type Calls = std::rc::Rc<RefCell<Vec<String>>>;
+/// A scripted program's exit code and output, or why it cannot start.
+#[cfg(test)]
+pub(crate) type Answer<'a> = Result<(i32, &'a str), &'a str>;
+#[cfg(test)]
+pub(crate) type Script<'a> = [(&'a str, Answer<'a>)];
+
+/// A runner that answers from `script`: the first entry whose pattern the
+/// command line contains gives the exit code and output.
+#[cfg(test)]
+pub(crate) fn script(script: &Script) -> (Runner, Calls) {
+    let calls = Calls::default();
+    let seen = std::rc::Rc::clone(&calls);
+    let script: Vec<_> = script
+        .iter()
+        .map(|(pattern, answer)| {
+            let answer = answer
+                .map(|(code, out)| (code, out.to_owned()))
+                .map_err(str::to_owned);
+            ((*pattern).to_owned(), answer)
+        })
+        .collect();
+    let run: Runner = Box::new(move |program, args| {
+        let line = format!("{program} {}", args.join(" "));
+        seen.borrow_mut().push(line.clone());
+        script
+            .iter()
+            .find(|(pattern, _)| line.contains(pattern.as_str()))
+            .map_or_else(|| Err(format!("unscripted: {line}")), |(_, a)| a.clone())
+    });
+    (run, calls)
 }
 
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
-    use std::rc::Rc;
 
     use super::*;
 
-    type Calls = Rc<RefCell<Vec<String>>>;
-    /// A scripted program's exit code and output, or why it cannot start.
-    type Answer<'a> = Result<(i32, &'a str), &'a str>;
-    type Script<'a> = [(&'a str, Answer<'a>)];
-
-    /// A `Live` whose programs answer from `script`: the first entry whose
-    /// pattern the command line contains gives the exit code and output.
+    /// A `Live` whose programs answer from `script`.
     fn scripted(script: &Script) -> (Live, Calls) {
-        let calls = Calls::default();
-        let seen = Rc::clone(&calls);
-        let script: Vec<_> = script
-            .iter()
-            .map(|(pattern, answer)| {
-                let answer = answer
-                    .map(|(code, out)| (code, out.to_owned()))
-                    .map_err(str::to_owned);
-                ((*pattern).to_owned(), answer)
-            })
-            .collect();
-        let run: Runner = Box::new(move |program, args| {
-            let line = format!("{program} {}", args.join(" "));
-            seen.borrow_mut().push(line.clone());
-            script
-                .iter()
-                .find(|(pattern, _)| line.contains(pattern.as_str()))
-                .map_or_else(|| Err(format!("unscripted: {line}")), |(_, a)| a.clone())
-        });
+        let (run, calls) = super::script(script);
         (Live::with_runner(run), calls)
     }
 

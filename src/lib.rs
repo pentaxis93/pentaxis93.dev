@@ -7,6 +7,7 @@ pub mod check;
 pub mod descriptions;
 pub mod forges;
 pub mod page;
+pub mod radicle;
 pub mod register;
 
 /// Everything wrong with one input, one line each.
