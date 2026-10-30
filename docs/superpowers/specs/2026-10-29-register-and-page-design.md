@@ -9,19 +9,21 @@ pushed. Unit 2 publishes what this unit renders.
 
 ## Constraints
 
-- Python 3.11 is the floor, matching pentaxis93-commons. `tomllib` is in the
-  standard library from 3.11. Nothing else is installed: no templating
-  library, no CSS toolchain.
+- The tooling is Rust, as WeForge's tooling is (pentaxis93's decision,
+  2026-10-30; it was first written in Python and ported). It follows
+  weforge-docket's conventions: edition 2024, Rust 1.98.0 pinned in
+  `rust-toolchain.toml`, clippy pedantic with `unwrap_used` denied. It calls
+  `rad` and `curl` as programs rather than linking a network library. No
+  templating library, no CSS toolchain.
 
 ## Approach
 
 Three ways were considered; the first is the designer's call and pentaxis93
 accepted it.
 
-1. **A TOML register, one HTML template, a Python script (chosen).** The
+1. **A TOML register, one HTML template, one program (chosen).** The
    register is data that agents can read without parsing HTML; the page is
-   rendered from it. Standard library only. One script, one template, one
-   data file.
+   rendered from it. One program, one template, one data file.
 2. **Hand-written HTML, the list in the markup.** Simplest possible, but the
    register is then only readable by rendering or by reading HTML, and every
    edit is a markup edit.
@@ -65,8 +67,10 @@ as its icon. Nothing else is required of the markup.
 
 ## The register
 
-`projects.toml` at the repository root is the source of truth. It is an array
-of `[[project]]` tables. Each has:
+`projects.toml` at the repository root is the source of truth for which
+projects exist and how they are grouped and shown; each description is a copy
+of its repository's own (below). It is an array of `[[project]]` tables. Each
+has:
 
 | Field | Meaning |
 |---|---|
@@ -75,7 +79,7 @@ of `[[project]]` tables. Each has:
 | `group` | One of `weforge`, `pentaxis93`, `tesserine`, `earlier`. |
 | `status` | One of `active`, `attic`, `retired`. |
 | `homes` | A list of `{ kind, url }` tables. `kind` is one of `weforge`, `github`, `site`. |
-| `rid` | Optional. The Radicle repository ID, `rad:<id>`, of a repository with no `weforge` home, such as a private one. |
+| `repository` | Optional, and only on an entry with no `weforge` or `github` home: the repository it is, as `rad:<id>` (a private Radicle repository) or `github:<owner>/<name>` (a GitHub repository not linked from the page). |
 | `note` | Optional. A short remark, such as "retired 2026-10-22, replaced by docket". |
 
 ### Descriptions come from the repositories
@@ -93,10 +97,11 @@ decisions, members and planning conventions the WeForge ecosystem shares."
 
 The register keeps a copy in `description`, so the page renders offline and
 deterministically and an agent can read every description in one file.
-`bin/descriptions` refreshes the copy. For each entry it reads the
-description of the entry's repository: the `rid`, or the RID in its `weforge`
-home, through `rad inspect --payload`; otherwise its `github` home through the
-GitHub API. It rewrites only `description` lines, and reports:
+The `descriptions` command refreshes the copy. For each entry it reads the
+description of the entry's repository: its `repository`, or the RID in its
+`weforge` home, through `rad inspect --payload`; otherwise its `github` home
+through the GitHub API. It trims surrounding whitespace, rewrites only
+`description` lines, and reports:
 
 - each description it changed;
 - each entry whose repository it could not read;
@@ -104,7 +109,13 @@ GitHub API. It rewrites only `description` lines, and reports:
   (a site-only or local-only project);
 - each entry whose `name` differs from its repository's own name;
 - each repository the register does not list: those `rad ls` shows, and
-  those of the GitHub accounts the register's `github` homes name.
+  those of the GitHub accounts the register's `github` homes and
+  `repository` fields name;
+- each source it could not list, so a missing section is never mistaken for
+  "nothing missing".
+
+It reads everything and checks the rewrite before it writes `projects.toml`,
+so a failure part-way leaves the file as it was.
 
 So a new project enters the register by being created with its description,
 named by that report, and given its `name`, `group`, `status` and homes; the
@@ -131,7 +142,7 @@ so the file stays a complete answer for an agent. A group with no entries to
 show is left off the page with its heading. To show a project, give it a
 public home; there is no separate visibility field.
 
-The render script validates the file: unknown fields, missing required
+The `render` command validates the file: unknown fields, missing required
 fields, unknown `group`, `status` or `kind` values, a home `url` that does
 not start with `https://`, a `weforge` home whose URL is not an Explorer
 repository page, an entry with no homes and no `note`, and two entries with
@@ -183,11 +194,11 @@ endpoint on 2026-10-29; "private" above means the seed did not serve it.
 
 ## Render and check
 
-- `bin/render` (Python, standard library) reads `projects.toml` and
+- The `render` command reads `projects.toml` and
   `site/index.html.template` or equivalent, writes the finished page and
   copies static files (the avatar, a favicon if any) into an output
   directory. The builder decides file names and how the template is filled.
-- `bin/render` is deterministic: the same inputs give the same bytes, with
+- Rendering is deterministic: the same inputs give the same bytes, with
   no build timestamp in the output. Unit 2 relies on this to commit nothing
   when nothing changed.
 - It also copies `projects.toml` itself into the output, so

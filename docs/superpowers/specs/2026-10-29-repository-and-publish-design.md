@@ -26,12 +26,12 @@ between units.
   ```
 
 - Once the repository has a RID, the `pentaxis93-pentaxis93.dev` entry in
-  `projects.toml` gains its `weforge` home, and `bin/descriptions` reads its
+  `projects.toml` gains its `weforge` home, and `register descriptions` reads its
   description from the repository from then on.
 
 ## Build and publish
 
-- `bin/publish` builds with unit 1's `bin/render`, then commits the output
+- `bin/publish` builds with unit 1's `register render`, then commits the output
   tree as the next commit on `refs/heads/pages`, a history that continues
   from the previous `pages` commit (an orphan root the first time), using
   plumbing or a temporary worktree rather than checking `pages` out in the

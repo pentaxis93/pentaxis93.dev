@@ -41,7 +41,8 @@ that unit to be built, only to be served.
 
 - A page that lies about what pentaxis93 considers a project. If the register
   and a forge disagree, the register wins; the build never "corrects" it.
-- A build that needs anything installed beyond Python 3.11 and git.
+- A build that needs anything installed beyond the Rust toolchain pinned in
+  `rust-toolchain.toml` and git.
 - Scaffolding for the future lab notebook. Nothing speculative lands.
 
 ## Serving
@@ -71,7 +72,7 @@ Three ways were considered; pentaxis93 chose the third.
 
 | Unit | Where | Depends on | Done when |
 |---|---|---|---|
-| 1. Register and page | this repository | nothing | `projects.toml` is seeded and pruned by pentaxis93; `bin/render` produces the page and the served register; the check passes locally |
+| 1. Register and page | this repository | nothing | `projects.toml` is seeded and pruned by pentaxis93; `register render` produces the page and the served register; the check passes locally |
 | 2. Repository and publish | this repository | 1 | the repository is public on WeForge with the `pages` rule in its identity; `bin/publish` commits, pushes and confirms the ref; the seed serves `pages` to an anonymous clone |
 | 3. WeForge Pages | weforge-infra | nothing here | a git-pages tenant on metal-1 honours the contracts below |
 | 4. Go-live | both, and DNS | 2 and 3 | the DNS records exist, the first deploy has landed over plain HTTP, a certificate is issued, and `https://pentaxis93.dev/` serves the page |
