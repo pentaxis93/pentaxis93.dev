@@ -128,7 +128,8 @@ name = "pentaxis93-pentaxis93.dev"
 description = "pentaxis93's home page and project register"
 group = "pentaxis93"
 status = "active"
-homes = [{ kind = "site", url = "https://pentaxis93.dev" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K" },
+         { kind = "site", url = "https://pentaxis93.dev" }]
 
 [[project]]
 name = "pentaxis93-nix-config"
