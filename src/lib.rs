@@ -1,8 +1,11 @@
 //! The register tooling for pentaxis93.dev: parse and validate `projects.toml`,
-//! render the page from it, and check the repository.
+//! render the page from it, refresh its descriptions from the repositories,
+//! and check the repository.
 
 pub mod build;
 pub mod check;
+pub mod descriptions;
+pub mod forges;
 pub mod page;
 pub mod register;
 

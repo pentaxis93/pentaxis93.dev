@@ -29,6 +29,28 @@ repository on WeForge or one that exists only on a local machine, stays in
 so the file remains a complete answer. To show a project, give it a public
 home.
 
+### Descriptions
+
+A project's description lives in its repository: the project description on
+Radicle, the "About" on GitHub. It is written the way Radicle describes its
+own repositories, as a few understated words rather than a sentence:
+"WeForge decisions and conventions". To change one, change it in the
+repository, then run `cargo run -- descriptions` to copy it into
+`projects.toml`.
+
+`cargo run -- descriptions` reads every entry's repository, through `rad` for
+a Radicle `repository` or a `weforge` home and through the GitHub API, fetched
+with `curl`, for a GitHub `repository` or a `github` home. It rewrites the
+`description` lines that differ and leaves the rest of the file as written.
+It is the only command that reads a forge, so it is the one that needs `rad`
+with the repositories in its local storage, `curl` and a network connection;
+whatever it cannot read is reported, and the rest is still refreshed. It also
+reports the entries with no repository, whose descriptions are kept by hand,
+names that differ from the repository's own, and repositories that are not in
+the register yet. A new project starts as a repository with a description;
+that report names it, and adding its `name`, `group`, `status` and homes
+brings it in.
+
 The [design](docs/superpowers/specs/2026-10-29-register-and-page-design.md)
 records why the register is shaped this way.
 

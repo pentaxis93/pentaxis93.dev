@@ -124,6 +124,69 @@ fn reports_problems() {
     assert!(!root.join("public").exists());
 }
 
+/// One entry on Radicle, one on GitHub, written by hand with CRLF endings.
+const DESCRIBED: &str = "# The register.\r\n\r\n[[project]]  # on WeForge\r\nname = \"weforge\"\r\n\
+description = \"An open-source forge on Radicle.\"\r\ngroup = \"weforge\"\r\nstatus = \"active\"\r\n\
+homes = [{ kind = \"weforge\", url = \"https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr\" }]\r\n\r\n\
+[[project]]\r\nname = \"mint\"\r\ndescription = \"A mint.\"\r\ngroup = \"earlier\"\r\nstatus = \"active\"\r\n\
+homes = [{ kind = \"github\", url = \"https://github.com/pentaxis93/mint\" }]\r\n";
+
+#[test]
+fn descriptions_without_the_forge_programs() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path().join("root");
+    let empty = tmp.path().join("bin");
+    fs::create_dir(&root).unwrap();
+    fs::create_dir(&empty).unwrap();
+    fs::write(root.join("projects.toml"), DESCRIBED).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_register"))
+        .arg("descriptions")
+        .arg("--root")
+        .arg(&root)
+        .env("PATH", &empty)
+        .output()
+        .unwrap();
+    let (stdout, stderr) = (text(&result.stdout), text(&result.stderr));
+    assert_eq!(result.status.code(), Some(0), "{stdout}{stderr}");
+    assert!(stdout.starts_with("0 descriptions changed\n"), "{stdout}");
+    assert!(stdout.contains("\n  weforge: cannot run rad: "), "{stdout}");
+    assert!(stdout.contains("\n  mint: cannot run curl: "), "{stdout}");
+    assert!(stdout.contains("\n  Radicle: cannot run rad: "), "{stdout}");
+    assert!(
+        stdout.contains("\n  GitHub pentaxis93: cannot run curl: "),
+        "{stdout}"
+    );
+    assert_eq!(stderr, "");
+    assert_eq!(
+        fs::read(root.join("projects.toml")).unwrap(),
+        DESCRIBED.as_bytes()
+    );
+}
+
+#[test]
+fn descriptions_reports_problems() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path().join("root");
+    fs::create_dir(&root).unwrap();
+    let register = REGISTER.replace("homes = [", "stars = 1\nhomes = [");
+    fs::write(root.join("projects.toml"), &register).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_register"))
+        .arg("descriptions")
+        .arg("--root")
+        .arg(&root)
+        .env("PATH", tmp.path())
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(1));
+    let stderr = text(&result.stderr);
+    assert!(stderr.contains("`stars`"), "{stderr}");
+    assert_eq!(text(&result.stdout), "");
+    assert_eq!(
+        fs::read_to_string(root.join("projects.toml")).unwrap(),
+        register
+    );
+}
+
 /// Run `git` in `dir`, apart from the user's and the system's configuration.
 fn git(dir: &Path, args: &[&str]) {
     let status = Command::new("git")

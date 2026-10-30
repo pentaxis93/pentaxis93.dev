@@ -7,6 +7,8 @@ use clap::{Args, Parser, Subcommand};
 use register::Problems;
 use register::build::build;
 use register::check::check;
+use register::descriptions::refresh;
+use register::forges::Live;
 
 #[derive(Args)]
 struct Root {
@@ -31,6 +33,11 @@ enum Command {
         /// The output directory.
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// Refresh the descriptions from the repositories.
+    Descriptions {
+        #[command(flatten)]
+        root: Root,
     },
     /// Check the register, the rendered page's links and the working tree's whitespace.
     Check {
@@ -68,6 +75,22 @@ fn render(root: &Path, out: Option<PathBuf>) -> ExitCode {
     }
 }
 
+fn descriptions(root: &Path) -> ExitCode {
+    let (lines, code) = refresh(&root.join("projects.toml"), &Live::new());
+    for line in lines {
+        if code != 0 {
+            warn(line);
+        } else if let Err(code) = say(line) {
+            return code;
+        }
+    }
+    if code == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
 fn run_check(root: &Path) -> ExitCode {
     match check(root) {
         Ok(()) => say("check passed").err().unwrap_or(ExitCode::SUCCESS),
@@ -83,6 +106,7 @@ fn run_check(root: &Path) -> ExitCode {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Render { root, out } => render(&root.root, out),
+        Command::Descriptions { root } => descriptions(&root.root),
         Command::Check { root } => run_check(&root.root),
     }
 }
