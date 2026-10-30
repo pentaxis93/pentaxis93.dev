@@ -93,9 +93,9 @@ changed adds no commit. `pages` holds only the served files and is never
 merged into `main`. It reads and pushes to the seed, so it needs `rad` with
 a running node and a network connection.
 
-Pages' poll then publishes it, usually within one or two runs
-five minutes apart, at
-`https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, and at pentaxis93.dev
-once unit 5 adds the domain. The
+Pages' poll then publishes it, usually within one or two runs five minutes
+apart. The site is live at
+`https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, and will be at
+pentaxis93.dev once unit 5 adds the domain. The
 [arc](docs/superpowers/specs/2026-10-29-pentaxis93-dev-design.md) describes
 each step.

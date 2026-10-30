@@ -1,9 +1,10 @@
 # pentaxis93.dev unit 2: repository and publish
 
-Date: 2026-10-29. Status: draft, reviewed with pentaxis93 on 2026-10-30 and
-awaiting approval for planning. Carried forward from the arc's first draft,
-revised when Pages moved to publishing what a repository declares, and
-settled on 2026-10-30 against `main` at ba51236.
+Date: 2026-10-29. Status: done on 2026-10-30. Carried forward from the
+arc's first draft, revised when Pages moved to publishing what a repository
+declares, settled on 2026-10-30 against `main` at ba51236, built from
+[its plan](../plans/2026-10-30-repository-and-publish.md), and landed as
+patch 2a0d705, merged as 9b7787b.
 
 Unit 2 of the [arc](2026-10-29-pentaxis93-dev-design.md). It finishes
 putting the repository on WeForge and adds `cargo run -- publish`, which
@@ -29,14 +30,18 @@ tested without a seed or Pages.
   `main`, landed by [publish by
   declaration](2026-10-30-declared-pages-design.md). `config.toml` is kept
   by hand until weforge issue 1a00a38 makes `weforge init` write it.
-- Not done: the identity has no `xyz.radicle.crefs` rule, so the seed would
-  not expose a `pages` branch.
-- Not done: the repository's description reads "pentaxis93's home page and
-  project register, rendered from one TOML file"; the register's
-  hand-kept description reads "pentaxis93's home page and project
-  register".
-- Not done: the register's `pentaxis93-pentaxis93.dev` entry has only its
-  `site` home.
+- Done: identity revision dd93411 carries the `xyz.radicle.crefs` rule for
+  `refs/heads/pages` and the description "pentaxis93's home page and
+  project register". babbie proposed it and mani accepted it, since an
+  identity change needs a majority of the delegates. Before it, the
+  identity had no rule and the longer description "pentaxis93's home page
+  and project register, rendered from one TOML file".
+- Done: the register's `pentaxis93-pentaxis93.dev` entry has its `weforge`
+  home beside its `site` home, and its description is read from the
+  repository; `cargo run -- descriptions` changed nothing.
+- Done: `cargo run -- publish` made the first `pages` commit, 50af39b,
+  `Publish main at 9b7787b…`, and the seed serves it at the top level.
+  Pages deployed it to the derived address (unit 4).
 
 ## Goals
 

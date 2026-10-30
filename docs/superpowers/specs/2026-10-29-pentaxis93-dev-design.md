@@ -2,8 +2,9 @@
 
 Date: 2026-10-29. Status: approved by pentaxis93 as the arc. Each unit is
 designed and planned in its turn, from its own spec. Revised 2026-10-30,
-when unit 3 went live, with the terms it settled, and again the same day,
-when Pages moved to publishing what a repository declares.
+when unit 3 went live, with the terms it settled, again the same day,
+when Pages moved to publishing what a repository declares, and once more
+when units 2 and 4 were done.
 
 ## Intent
 
@@ -95,11 +96,13 @@ below were its brief from this side and now record what it settled.
 - **2. Repository and publish:**
   [2026-10-29-repository-and-publish-design.md](2026-10-29-repository-and-publish-design.md),
   carried forward from the arc's first draft and designed in its turn.
+  Done on 2026-10-30.
 - **3. WeForge Pages:** designed and planned in weforge-infra. It covers the
   git-pages tenant on metal-1, edge routing, the VM test and backup, and
   follows Garden's model.
 - **4. Go-live at the derived address:** below. It is short, but it is the
-  first time the two repositories meet, so it is a unit of its own.
+  first time the two repositories meet, so it is a unit of its own. Done on
+  2026-10-30.
 - **5. pentaxis93.dev:** below. It adds the domain, where this repository
   and DNS meet.
 
@@ -164,6 +167,11 @@ When unit 3 is running and unit 2 has published:
 3. Confirm that `https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/` serves
    the page and `https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/projects.toml`
    serves the register.
+
+Done on 2026-10-30. The seed listed `main` at 9b7787b and `pages` at
+50af39b, the first publish. Pages deployed it on its next poll, and the
+derived address serves the page, the avatar and `/projects.toml`, the last
+byte for byte the register on `main` at 9b7787b.
 
 ## Unit 5: pentaxis93.dev
 
