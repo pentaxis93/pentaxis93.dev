@@ -1,0 +1,373 @@
+//! `publish`, against real git repositories standing in for the checkout, its
+//! node and the seed, with `rad` faked.
+#![allow(clippy::unwrap_used)] // clippy.toml exempts only #[test] fns, not their helpers.
+
+use std::cell::RefCell;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use register::publish::{Options, publish};
+use register::radicle::{Identity, Radicle};
+use tempfile::TempDir;
+
+const REGISTER: &str = r#"[[project]]
+name = "weforge"
+description = "An open-source forge on Radicle."
+group = "weforge"
+status = "active"
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
+         { kind = "site", url = "https://weforge.build" }]
+"#;
+
+const ENV: [(&str, &str); 2] = [
+    ("GIT_CONFIG_GLOBAL", "/dev/null"),
+    ("GIT_CONFIG_NOSYSTEM", "1"),
+];
+
+/// Run `git` in `dir`, apart from the user's and the system's configuration;
+/// its trimmed standard output.
+fn git(dir: &Path, args: &[&str]) -> String {
+    let output = Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .envs(ENV)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap().trim().to_owned()
+}
+
+/// `refs/heads/pages` in `repo`, if it has one.
+fn pages(repo: &Path) -> Option<String> {
+    let output = Command::new("git")
+        .args(["rev-parse", "--verify", "-q", "refs/heads/pages"])
+        .current_dir(repo)
+        .envs(ENV)
+        .output()
+        .unwrap();
+    output
+        .status
+        .success()
+        .then(|| String::from_utf8(output.stdout).unwrap().trim().to_owned())
+}
+
+fn path(p: &Path) -> &str {
+    p.to_str().unwrap()
+}
+
+/// `rad`, faked: the node and the seed are local bare repositories, and an
+/// announcement copies the node's `pages` to the seed.
+struct FakeRad {
+    node: PathBuf,
+    seed: PathBuf,
+    head: String,
+    pages_rule: bool,
+    reaches_seed: bool,
+    announce_fails: bool,
+    calls: RefCell<Vec<String>>,
+}
+
+impl Radicle for FakeRad {
+    fn rid(&self, root: &Path) -> Result<String, String> {
+        self.calls
+            .borrow_mut()
+            .push(format!("rid {}", root.display()));
+        Ok("rad:zTest".into())
+    }
+
+    fn identity(&self, rid: &str) -> Result<Identity, String> {
+        self.calls.borrow_mut().push(format!("identity {rid}"));
+        Ok(Identity {
+            head: self.head.clone(),
+            pages_rule: self.pages_rule,
+        })
+    }
+
+    fn announce(&self, rid: &str) -> Result<(), String> {
+        self.calls.borrow_mut().push(format!("announce {rid}"));
+        if self.reaches_seed {
+            let node = path(&self.node);
+            git(
+                &self.seed,
+                &["fetch", "-q", node, "+refs/heads/pages:refs/heads/pages"],
+            );
+        }
+        if self.announce_fails {
+            Err("rad sync --announce failed: timed out".into())
+        } else {
+            Ok(())
+        }
+    }
+}
+
+/// A checkout, its node and the seed, all serving one commit of `main`.
+struct Fixture {
+    tmp: TempDir,
+    work: PathBuf,
+    node: PathBuf,
+    seed: PathBuf,
+    head: String,
+}
+
+impl Fixture {
+    fn rad(&self) -> FakeRad {
+        FakeRad {
+            node: self.node.clone(),
+            seed: self.seed.clone(),
+            head: self.head.clone(),
+            pages_rule: true,
+            reaches_seed: true,
+            announce_fails: false,
+            calls: RefCell::default(),
+        }
+    }
+
+    fn options(&self) -> Options {
+        Options {
+            seed: Some(path(&self.seed).to_owned()),
+            tries: 2,
+            pause: Duration::ZERO,
+            git_env: ENV.map(|(k, v)| (k.to_owned(), v.to_owned())).to_vec(),
+        }
+    }
+
+    /// Commit `text` as `file` in the checkout and push `main` to its node and the
+    /// seed; the new commit.
+    fn advance(&self, file: &str, text: &str) -> String {
+        fs::write(self.work.join(file), text).unwrap();
+        git(&self.work, &["add", "--all"]);
+        git(
+            &self.work,
+            &["commit", "-q", "-m", &format!("Change {file}")],
+        );
+        git(&self.work, &["push", "-q", "rad", "main"]);
+        git(&self.work, &["push", "-q", path(&self.seed), "main"]);
+        git(&self.work, &["rev-parse", "HEAD"])
+    }
+
+    /// Another delegate's checkout of the seed, with its own node.
+    fn second(&self) -> (PathBuf, FakeRad) {
+        let other = self.tmp.path().join("other");
+        let node = self.tmp.path().join("node2.git");
+        git(
+            self.tmp.path(),
+            &["init", "-q", "--bare", "-b", "main", path(&node)],
+        );
+        git(
+            self.tmp.path(),
+            &["clone", "-q", "-o", "seed", path(&self.seed), path(&other)],
+        );
+        git(&other, &["config", "user.name", "Other"]);
+        git(&other, &["config", "user.email", "other@example.org"]);
+        git(&other, &["remote", "add", "rad", path(&node)]);
+        let rad = FakeRad { node, ..self.rad() };
+        (other, rad)
+    }
+}
+
+fn fixture() -> Fixture {
+    let tmp = TempDir::new().unwrap();
+    let work = tmp.path().join("work");
+    fs::create_dir_all(work.join("site")).unwrap();
+    fs::write(work.join("projects.toml"), REGISTER).unwrap();
+    fs::copy(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/site/index.html.template"),
+        work.join("site/index.html.template"),
+    )
+    .unwrap();
+    fs::write(work.join("site/avatar.jpg"), b"\xff\xd8jpeg").unwrap();
+    fs::write(work.join(".gitignore"), "public/\n").unwrap();
+    git(&work, &["init", "-q", "-b", "main"]);
+    git(&work, &["config", "user.name", "Publisher"]);
+    git(&work, &["config", "user.email", "publisher@example.org"]);
+    git(&work, &["add", "--all"]);
+    git(&work, &["commit", "-q", "-m", "Start"]);
+    let node = tmp.path().join("node.git");
+    let seed = tmp.path().join("seed.git");
+    for bare in [&node, &seed] {
+        git(
+            tmp.path(),
+            &["init", "-q", "--bare", "-b", "main", path(bare)],
+        );
+    }
+    git(&work, &["remote", "add", "rad", path(&node)]);
+    git(&work, &["push", "-q", "rad", "main"]);
+    git(&work, &["push", "-q", path(&seed), "main"]);
+    let head = git(&work, &["rev-parse", "HEAD"]);
+    git(&seed, &["update-ref", "refs/rad/id", &head]);
+    Fixture {
+        tmp,
+        work,
+        node,
+        seed,
+        head,
+    }
+}
+
+/// What a refused publish must leave as it was.
+fn snapshot(f: &Fixture) -> (String, String, String) {
+    (
+        git(&f.work, &["status", "--porcelain"]),
+        git(&f.work, &["rev-parse", "--symbolic-full-name", "HEAD"]),
+        git(&f.work, &["rev-parse", "HEAD"]),
+    )
+}
+
+/// The one line of a refused publish, which changed nothing.
+fn refused(f: &Fixture, rad: &FakeRad, options: &Options) -> String {
+    let before = snapshot(f);
+    let problems = publish(&f.work, rad, options).unwrap_err().0;
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(snapshot(f), before);
+    for repo in [&f.work, &f.node, &f.seed] {
+        assert_eq!(pages(repo), None, "{}", repo.display());
+    }
+    problems[0].clone()
+}
+
+fn assert_has(line: &str, parts: &[&str]) {
+    for part in parts {
+        assert!(line.contains(part), "{part:?} not in {line:?}");
+    }
+}
+
+#[test]
+fn refuses_uncommitted_changes() {
+    let f = fixture();
+    fs::write(f.work.join("projects.toml"), format!("{REGISTER}\n")).unwrap();
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["uncommitted or untracked"]);
+}
+
+#[test]
+fn refuses_untracked_files() {
+    let f = fixture();
+    fs::write(f.work.join("notes.txt"), "notes\n").unwrap();
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["uncommitted or untracked"]);
+}
+
+#[test]
+fn ignored_files_do_not_count() {
+    let f = fixture();
+    fs::create_dir(f.work.join("public")).unwrap();
+    fs::write(f.work.join("public/x"), "x").unwrap();
+    assert!(publish(&f.work, &f.rad(), &f.options()).is_ok());
+}
+
+#[test]
+fn refuses_on_the_pages_branch() {
+    let f = fixture();
+    git(&f.work, &["switch", "-q", "-c", "pages"]);
+    let before = snapshot(&f);
+    let problems = publish(&f.work, &f.rad(), &f.options()).unwrap_err().0;
+    assert_has(&problems.join("\n"), &["on the pages branch"]);
+    assert_eq!(snapshot(&f), before);
+    assert_eq!(pages(&f.work), Some(f.head.clone()));
+    assert_eq!(pages(&f.node), None);
+    assert_eq!(pages(&f.seed), None);
+}
+
+#[test]
+fn refuses_behind() {
+    let f = fixture();
+    let ahead = f.advance("notes.txt", "notes\n");
+    git(&f.work, &["reset", "-q", "--hard", "HEAD~1"]);
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["behind", &f.head, &ahead]);
+}
+
+#[test]
+fn refuses_ahead() {
+    let f = fixture();
+    git(&f.work, &["commit", "-q", "--allow-empty", "-m", "Ahead"]);
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["ahead", "push main"]);
+}
+
+#[test]
+fn refuses_apart() {
+    let f = fixture();
+    f.advance("notes.txt", "notes\n");
+    git(&f.work, &["reset", "-q", "--hard", "HEAD~1"]);
+    git(&f.work, &["commit", "-q", "--allow-empty", "-m", "Apart"]);
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["apart"]);
+}
+
+#[test]
+fn refuses_an_unfetched_main() {
+    let f = fixture();
+    let (other, _) = f.second();
+    git(
+        &other,
+        &["commit", "-q", "--allow-empty", "-m", "Elsewhere"],
+    );
+    git(&other, &["push", "-q", "seed", "main"]);
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["has not been fetched"]);
+}
+
+#[test]
+fn refuses_without_the_pages_rule() {
+    let f = fixture();
+    let rad = FakeRad {
+        pages_rule: false,
+        ..f.rad()
+    };
+    let line = refused(&f, &rad, &f.options());
+    assert_has(
+        &line,
+        &["xyz.radicle.crefs", "refs/heads/pages", "rad id update"],
+    );
+}
+
+#[test]
+fn refuses_a_stale_seed_identity() {
+    let f = fixture();
+    let stale = "ab".repeat(20);
+    let rad = FakeRad {
+        head: stale.clone(),
+        ..f.rad()
+    };
+    let line = refused(&f, &rad, &f.options());
+    assert_has(&line, &["rad sync and publish again", &stale, &f.head]);
+}
+
+#[test]
+fn refuses_an_unreadable_seed() {
+    let f = fixture();
+    let missing = f.tmp.path().join("missing.git");
+    let options = Options {
+        seed: Some(path(&missing).to_owned()),
+        ..f.options()
+    };
+    let line = refused(&f, &f.rad(), &options);
+    assert_has(&line, &[path(&missing)]);
+
+    let empty = f.tmp.path().join("empty.git");
+    git(
+        f.tmp.path(),
+        &["init", "-q", "--bare", "-b", "main", path(&empty)],
+    );
+    let options = Options {
+        seed: Some(path(&empty).to_owned()),
+        ..f.options()
+    };
+    let line = refused(&f, &f.rad(), &options);
+    assert_has(&line, &["serves no main"]);
+}
+
+#[test]
+fn refuses_without_a_rad_remote() {
+    let f = fixture();
+    git(&f.work, &["remote", "remove", "rad"]);
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["no rad remote"]);
+}
