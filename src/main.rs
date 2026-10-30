@@ -9,6 +9,8 @@ use register::build::build;
 use register::check::check;
 use register::descriptions::refresh;
 use register::forges::Live;
+use register::publish::{Options, publish};
+use register::radicle::Rad;
 
 #[derive(Args)]
 struct Root {
@@ -18,7 +20,7 @@ struct Root {
 }
 
 #[derive(Parser)]
-#[command(about = "Render and check the pentaxis93.dev register and page")]
+#[command(about = "Render, check and publish the pentaxis93.dev register and page")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -41,6 +43,11 @@ enum Command {
     },
     /// Check the register, the rendered page's links and the working tree's whitespace.
     Check {
+        #[command(flatten)]
+        root: Root,
+    },
+    /// Publish canonical main to the pages branch on the seed.
+    Publish {
         #[command(flatten)]
         root: Root,
     },
@@ -103,10 +110,30 @@ fn run_check(root: &Path) -> ExitCode {
     }
 }
 
+fn run_publish(root: &Path) -> ExitCode {
+    match publish(root, &Rad::new(), &Options::live()) {
+        Ok(lines) => {
+            for line in lines {
+                if let Err(code) = say(line) {
+                    return code;
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        Err(Problems(problems)) => {
+            for problem in problems {
+                warn(problem);
+            }
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Render { root, out } => render(&root.root, out),
         Command::Descriptions { root } => descriptions(&root.root),
         Command::Check { root } => run_check(&root.root),
+        Command::Publish { root } => run_publish(&root.root),
     }
 }

@@ -277,3 +277,26 @@ fn check_outside_a_git_repository() {
     assert_eq!(text(&result.stdout), "");
     assert_eq!(result.status.code(), Some(1));
 }
+
+#[test]
+fn publish_refuses_a_dirty_tree() {
+    let tmp = TempDir::new().unwrap();
+    let root = make_root(tmp.path());
+    track(&root);
+    let result = Command::new(env!("CARGO_BIN_EXE_register"))
+        .arg("publish")
+        .arg("--root")
+        .arg(&root)
+        .env("GIT_CEILING_DIRECTORIES", tmp.path())
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .unwrap();
+    assert_eq!(text(&result.stdout), "");
+    assert!(
+        text(&result.stderr).contains("uncommitted or untracked"),
+        "{}",
+        text(&result.stderr)
+    );
+    assert_eq!(result.status.code(), Some(1));
+}
