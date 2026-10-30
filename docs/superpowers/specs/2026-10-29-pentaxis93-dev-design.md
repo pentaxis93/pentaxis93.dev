@@ -81,7 +81,7 @@ Three ways were considered; pentaxis93 chose the third.
 | Unit | Where | Depends on | Done when |
 |---|---|---|---|
 | 1. Register and page | this repository | nothing | `projects.toml` is seeded and pruned by pentaxis93; `register render` produces the page and the served register; the check passes locally |
-| 2. Repository and publish | this repository | 1 | the repository is public on WeForge with the `pages` rule in its identity; `bin/publish` commits, pushes and confirms the ref; the seed serves `pages` to an anonymous clone |
+| 2. Repository and publish | this repository | 1 | the repository is public on WeForge with the `pages` rule in its identity; `cargo run -- publish` commits, pushes and confirms the ref; the seed serves `pages` to an anonymous clone |
 | 3. WeForge Pages | weforge-infra | nothing here | a git-pages tenant on metal-1 honours the contracts below |
 | 4. Go-live at the derived address | this repository | 2 and 3 | the derived address serves the page and `/projects.toml` |
 | 5. pentaxis93.dev | this repository, and DNS | 4 | the DNS records exist, `.weforge/pages.toml` declares the domain, and `https://pentaxis93.dev/` serves the page and `/projects.toml` |
@@ -156,7 +156,8 @@ When unit 3 is running and unit 2 has published:
 1. Confirm that `main`, carrying the two `.weforge` files, and `pages` are
    canonical:
    `git ls-remote https://seed.weforge.build/<rid>.git refs/heads/main refs/heads/pages`
-   lists both at the commits last pushed.
+   lists both at the commits last pushed, `pages` at the one
+   `cargo run -- publish` last confirmed.
 2. Wait for one poll, or ask WeForge's operator to start it. A first fetch
    that outlasts git-pages' three-second reply is recorded only by the
    second poll, so allow two before concluding the deploy failed.

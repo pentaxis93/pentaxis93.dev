@@ -94,7 +94,10 @@ first.
 ## Setting up the repository
 
 A delegate updates the identity once, before the first publish, in one
-proposal, which with a threshold of 1 takes effect at once:
+proposal. The threshold of 1 governs canonical references only: a change to
+the identity takes effect once a majority of the delegates, two of the
+three, accept it, so a second delegate runs `rad id accept` on the
+revision and syncs.
 
 ```sh
 rad id update --title "Configure pages and shorten the description" \

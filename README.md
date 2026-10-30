@@ -42,9 +42,9 @@ repository, then run `cargo run -- descriptions` to copy it into
 a Radicle `repository` or a `weforge` home and through the GitHub API, fetched
 with `curl`, for a GitHub `repository` or a `github` home. It rewrites the
 `description` lines that differ and leaves the rest of the file as written.
-It is the only command that reads a forge, so it is the one that needs `rad`
-with the repositories in its local storage, `curl` and a network connection;
-whatever it cannot read is reported, and the rest is still refreshed. It also
+It reads Radicle and GitHub, so it needs `rad` with the repositories in its
+local storage, `curl` and a network connection; whatever it cannot read is
+reported, and the rest is still refreshed. It also
 reports the entries with no repository, whose descriptions are kept by hand,
 names that differ from the repository's own, and repositories that are not in
 the register yet. A new project starts as a repository with a description;
@@ -63,6 +63,7 @@ The tooling is one Rust program, `register`, built with Rust 1.98.0, which
 cargo run -- render                     # writes public/index.html, avatar.jpg, projects.toml
 python3 -m http.server -d public        # preview at http://localhost:8000/
 bin/check                               # fmt, clippy, tests, a render, the page's links, git diff --check
+cargo run -- publish                    # commits the rendering of canonical main to pages and pushes it
 ```
 
 `cargo run -- render` validates the register first. Every problem, such as
@@ -80,9 +81,19 @@ marks a placeholder, a literal dollar sign is written `$$`.
 ## Publishing
 
 The site is declared to WeForge Pages in [`.weforge/`](.weforge):
-`config.toml` names the seed and `pages.toml` turns the site on. Unit 2 adds
-`bin/publish`, which puts the rendered output on the `pages` branch and
-pushes it. Pages' poll then publishes it, usually within one or two runs
+`config.toml` names the seed and `pages.toml` turns the site on. To publish,
+commit, push `main`, and run `cargo run -- publish` in a clean checkout of
+it. It publishes only the commit the seed serves as `main`, and refuses
+anything else: uncommitted or untracked files, a checkout behind, ahead of
+or apart from the seed's `main`, or an identity without the canonical rule
+for `refs/heads/pages`. It renders that commit, commits the rendering to
+the `pages` branch as `Publish main at <commit>`, pushes it to this
+delegate's node and confirms the seed serves it; a rendering that has not
+changed adds no commit. `pages` holds only the served files and is never
+merged into `main`. It reads and pushes to the seed, so it needs `rad` with
+a running node and a network connection.
+
+Pages' poll then publishes it, usually within one or two runs
 five minutes apart, at
 `https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, and at pentaxis93.dev
 once unit 5 adds the domain. The
