@@ -410,3 +410,37 @@ Unit 1 is done when pentaxis93 has pruned the register.
 
 - [ ] **Step 1:** Render and serve the page. Send pentaxis93 the local URL and the path to `projects.toml`, and say which entries are left off the page and why.
 - [ ] **Step 2:** Apply pentaxis93's edits, run `python3 checks/check.py`, and commit with the message `Prune the register`.
+
+---
+
+## Added 2026-10-29: descriptions from the repositories
+
+pentaxis93 asked during Task 6 for each project's own description on the
+page, sourced from the repository. The spec's section "Descriptions come from
+the repositories" is the authority. Three tasks; Task 6's pruning continues
+after them.
+
+### Task 7: `description`, `rid` and the project heading
+
+**Files:** Modify `bin/render`, `tests/test_register.py`, `tests/test_render.py`, `projects.toml`.
+
+- `Project.line` becomes `Project.description`; the TOML field `line` becomes `description`, required, a non-empty string. `line` is then an unknown field.
+- `rid` is an optional field: a string matching `^rad:z[1-9A-HJ-NP-Za-km-z]+$`; `Project.rid: str | None`. An entry with a `weforge` home may not also have `rid` (problem `rid repeats the RID of its weforge home`).
+- The fragment's `li` becomes `<li class="{status}"><h3>{name}</h3><p><span class="description">{description}</span> <span class="homes">{links}</span>[ <span class="note">{note}</span>]</p></li>`.
+- Tests first: rename everywhere; `test_rid_format`, `test_rid_with_weforge_home`, `test_rid_is_kept`; `test_shape` against the new `li`; escaping covers `description`.
+- `projects.toml`: rename `line` to `description`; give each private WeForge entry its `rid`.
+
+### Task 8: `bin/descriptions`
+
+**Files:** Create `bin/descriptions` (executable), `tests/test_descriptions.py`; extend `tests/support.py` with `load_descriptions()`.
+
+- Loads `bin/render` by path for `parse`. Pure functions, each tested with fakes before it is written: `toml_string(s)`; `source(project)` returning `("rad", rid)`, `("github", "owner/repo")` or `None`; `rewrite(text, {index: description})` replacing only the `description =` line of the given 0-based `[[project]]`, refusing an entry whose description is not one line, and checked by re-parsing; `report(...)` lines for changed, unreadable, by hand, name differs, not in the register.
+- Fetchers, not unit-tested: `rad inspect <rid> --payload`; `rad ls` scanned for RIDs; `https://api.github.com/users/<owner>/repos` (falling back to `orgs/<owner>/repos`) once per owner.
+- CLI: `bin/descriptions` writes `projects.toml` and prints the report; exit 0 unless the register is invalid.
+
+### Task 9: documents
+
+**Files:** Modify `README.md`, `AGENTS.md`.
+
+- README: the `description` and `rid` fields, the voice, `bin/descriptions` and how a new project enters the register.
+- AGENTS: descriptions are changed in the repository, never by hand in `projects.toml`, except for an entry with no repository to read.

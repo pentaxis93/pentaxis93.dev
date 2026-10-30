@@ -71,11 +71,48 @@ of `[[project]]` tables. Each has:
 | Field | Meaning |
 |---|---|
 | `name` | The project's name as shown. |
-| `line` | One sentence on what it is. |
+| `description` | What it is, copied from the repository's own description. |
 | `group` | One of `weforge`, `pentaxis93`, `tesserine`, `earlier`. |
 | `status` | One of `active`, `attic`, `retired`. |
 | `homes` | A list of `{ kind, url }` tables. `kind` is one of `weforge`, `github`, `site`. |
+| `rid` | Optional. The Radicle repository ID, `rad:<id>`, of a repository with no `weforge` home, such as a private one. |
 | `note` | Optional. A short remark, such as "retired 2026-10-22, replaced by docket". |
+
+### Descriptions come from the repositories
+
+Amended 2026-10-29 at pentaxis93's request. A repository gets its description
+when it is created, before it is in the register, so the repository is where a
+description lives and is improved: the project payload on Radicle, the "About"
+on GitHub. pentaxis93 wants those descriptions to have eyes on them, and the
+page is where they are seen.
+
+Descriptions are short and understated, in the voice Radicle's own
+repositories use: a noun phrase of a few words, not a sentence, and no full
+stop. "WeForge decisions and conventions", not "WeForge Commons: the
+decisions, members and planning conventions the WeForge ecosystem shares."
+
+The register keeps a copy in `description`, so the page renders offline and
+deterministically and an agent can read every description in one file.
+`bin/descriptions` refreshes the copy. For each entry it reads the
+description of the entry's repository: the `rid`, or the RID in its `weforge`
+home, through `rad inspect --payload`; otherwise its `github` home through the
+GitHub API. It rewrites only `description` lines, and reports:
+
+- each description it changed;
+- each entry whose repository it could not read;
+- each entry with no repository to read, whose description is kept by hand
+  (a site-only or local-only project);
+- each entry whose `name` differs from its repository's own name;
+- each repository the register does not list: those `rad ls` shows, and
+  those of the GitHub accounts the register's `github` homes name.
+
+So a new project enters the register by being created with its description,
+named by that report, and given its `name`, `group`, `status` and homes; the
+next run fills in its description. Archived GitHub repositories cannot be
+edited without unarchiving, so their descriptions stay as they are.
+
+On the page, each project's name is a heading; beneath it are its description
+and then its links.
 
 Groups render in the order WeForge, pentaxis93, Tesserine, earlier, with a
 short heading each. Tesserine is its own group because it was its own
@@ -138,7 +175,7 @@ dotfiles, second-brain-gtd (archived), mint, runa-orig, rice, exoskeleton,
 5th-avegallery (site `https://5th-avegallery.vercel.app`), and the forks
 brass-birmingham and skills-supply. The builder sets archived ones to
 `retired`, the two forks to `attic` with the note "fork", the rest to
-`active`, writes each `line` from the forge description where one exists, and
+`active`, writes each `description` from the forge description where one exists, and
 writes every `site` home as a full `https://` URL.
 
 Which public Radicle repositories exist was checked against the seed's clone
