@@ -32,7 +32,7 @@ home.
 The [design](docs/superpowers/specs/2026-10-29-register-and-page-design.md)
 records why the register is shaped this way.
 
-## Render and preview
+## Render, preview and check
 
 The tooling is one Rust program, `register`, built with Rust 1.98.0, which
 `rust-toolchain.toml` selects. The preview uses Python's built-in web server.
@@ -40,6 +40,7 @@ The tooling is one Rust program, `register`, built with Rust 1.98.0, which
 ```sh
 cargo run -- render                     # writes public/index.html, avatar.jpg, projects.toml
 python3 -m http.server -d public        # preview at http://localhost:8000/
+bin/check                               # fmt, clippy, tests, a render, the page's links, git diff --check
 ```
 
 `cargo run -- render` validates the register first. Every problem, such as

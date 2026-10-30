@@ -13,5 +13,4 @@ pentaxis93.dev renders pentaxis93's calling card and project register from
   while the page shows only what can be reached.
 - `public/` is output. Never commit it.
 
-Checks: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
-`cargo test`.
+Checks: `bin/check`.

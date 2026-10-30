@@ -123,3 +123,94 @@ fn reports_problems() {
     assert!(!text(&result.stdout).contains("panicked"));
     assert!(!root.join("public").exists());
 }
+
+/// Run `git` in `dir`, apart from the user's and the system's configuration.
+fn git(dir: &Path, args: &[&str]) {
+    let status = Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .status()
+        .unwrap();
+    assert!(status.success(), "git {args:?}");
+}
+
+/// Track every file in `root` in a new git repository there.
+fn track(root: &Path) {
+    git(root, &["init", "--quiet"]);
+    git(root, &["add", "--all"]);
+}
+
+/// `register check` on `root`, with git kept from looking above `tmp`.
+fn check(root: &Path, tmp: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_register"))
+        .arg("check")
+        .arg("--root")
+        .arg(root)
+        .env("GIT_CEILING_DIRECTORIES", tmp)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn check_passes() {
+    let tmp = TempDir::new().unwrap();
+    let root = make_root(tmp.path());
+    track(&root);
+    let result = check(&root, tmp.path());
+    assert_eq!(text(&result.stderr), "");
+    assert_eq!(text(&result.stdout), "check passed\n");
+    assert_eq!(result.status.code(), Some(0));
+}
+
+#[test]
+fn check_reports_bad_links() {
+    let tmp = TempDir::new().unwrap();
+    let root = make_root(tmp.path());
+    let template = root.join("site/index.html.template");
+    let page = fs::read_to_string(&template).unwrap();
+    fs::write(&template, format!("{page}<a href=\"/x\">x</a>\n")).unwrap();
+    track(&root);
+    let result = check(&root, tmp.path());
+    assert_eq!(
+        text(&result.stderr),
+        "link check failed:\n<a> href \"/x\" has no scheme\n"
+    );
+    assert_eq!(text(&result.stdout), "");
+    assert_eq!(result.status.code(), Some(1));
+}
+
+#[test]
+fn check_reports_trailing_whitespace() {
+    let tmp = TempDir::new().unwrap();
+    let root = make_root(tmp.path());
+    fs::write(root.join("notes.txt"), "trailing  \n").unwrap();
+    track(&root);
+    let result = check(&root, tmp.path());
+    let stderr = text(&result.stderr);
+    assert!(
+        stderr.starts_with("git diff --check failed:\nnotes.txt:1: trailing whitespace.\n"),
+        "{stderr}"
+    );
+    assert_eq!(text(&result.stdout), "");
+    assert_eq!(result.status.code(), Some(1));
+}
+
+#[test]
+fn check_outside_a_git_repository() {
+    let tmp = TempDir::new().unwrap();
+    let root = make_root(tmp.path());
+    let result = check(&root, tmp.path());
+    assert_eq!(
+        text(&result.stderr),
+        format!(
+            "git diff --check failed:\n{} is not in a git working tree\n",
+            root.display()
+        )
+    );
+    assert_eq!(text(&result.stdout), "");
+    assert_eq!(result.status.code(), Some(1));
+}

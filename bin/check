@@ -1,0 +1,8 @@
+#!/bin/sh
+# Check the repository: formatting, lints, the tests, then `register check`.
+set -eu
+cd "$(dirname "$0")/.."
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo run --quiet -- check

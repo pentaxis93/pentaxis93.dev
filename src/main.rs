@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 use register::Problems;
 use register::build::build;
+use register::check::check;
 
 #[derive(Args)]
 struct Root {
@@ -15,7 +16,7 @@ struct Root {
 }
 
 #[derive(Parser)]
-#[command(about = "Render the pentaxis93.dev register into its page")]
+#[command(about = "Render and check the pentaxis93.dev register and page")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -30,6 +31,11 @@ enum Command {
         /// The output directory.
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// Check the register, the rendered page's links and the working tree's whitespace.
+    Check {
+        #[command(flatten)]
+        root: Root,
     },
 }
 
@@ -62,8 +68,21 @@ fn render(root: &Path, out: Option<PathBuf>) -> ExitCode {
     }
 }
 
+fn run_check(root: &Path) -> ExitCode {
+    match check(root) {
+        Ok(()) => say("check passed").err().unwrap_or(ExitCode::SUCCESS),
+        Err(Problems(problems)) => {
+            for problem in problems {
+                warn(problem);
+            }
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Render { root, out } => render(&root.root, out),
+        Command::Check { root } => run_check(&root.root),
     }
 }
