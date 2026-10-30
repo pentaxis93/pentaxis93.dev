@@ -2,9 +2,13 @@
 //! push it to this delegate's node, and confirm the seed serves it.
 
 use std::path::Path;
+use std::thread;
 use std::time::Duration;
 
+use tempfile::TempDir;
+
 use crate::Problems;
+use crate::build::build;
 use crate::git::Git;
 use crate::radicle::Radicle;
 
@@ -41,7 +45,6 @@ pub fn seed_url(rid: &str) -> String {
 }
 
 /// What the checks found, for the publish that follows them.
-#[expect(dead_code, reason = "the publish that reads them comes next")]
 struct Checked {
     rid: String,
     seed: String,
@@ -66,7 +69,10 @@ fn check(
     radicle: &dyn Radicle,
     options: &Options,
 ) -> Result<Checked, String> {
-    if !git.run(&["status", "--porcelain"])?.is_empty() {
+    if !git
+        .run(&["--no-optional-locks", "status", "--porcelain"])?
+        .is_empty()
+    {
         return Err("the working tree has uncommitted or untracked changes; \
                     commit or remove them and publish again"
             .to_owned());
@@ -152,6 +158,90 @@ fn check(
     })
 }
 
+/// Fetch `pages` from `url` unless `id` is already here.
+fn fetch(git: &Git, url: &str, id: &str) -> Result<(), String> {
+    if !git.test(&["cat-file", "-e", id])? {
+        git.run(&[
+            "fetch",
+            "--no-tags",
+            "--no-write-fetch-head",
+            url,
+            "refs/heads/pages",
+        ])?;
+    }
+    Ok(())
+}
+
+/// The parent of the next `pages` commit: the newer of the seed's `pages` and
+/// this delegate's own, or none.
+fn parent(git: &Git, checked: &Checked) -> Result<Option<String>, String> {
+    let listing = git
+        .run(&["ls-remote", &checked.node, "refs/heads/pages"])
+        .map_err(|err| format!("cannot read this delegate's node: {err}"))?;
+    let own = listed(&listing, "refs/heads/pages");
+    let seed = checked.seed_pages.as_deref();
+    if let Some(id) = seed {
+        fetch(git, &checked.seed, id)?;
+    }
+    if let Some(id) = own {
+        fetch(git, &checked.node, id)?;
+    }
+    let newer = match (seed, own) {
+        (None, None) => return Ok(None),
+        (Some(one), None) | (None, Some(one)) => one,
+        (Some(seed), Some(own)) => {
+            if git.test(&["merge-base", "--is-ancestor", seed, own])? {
+                own
+            } else if git.test(&["merge-base", "--is-ancestor", own, seed])? {
+                seed
+            } else {
+                return Err(format!(
+                    "this delegate's pages {own} and the seed's pages {seed} have diverged, \
+                     as when a publish from here never reached the seed and another was made \
+                     since; send {own} to the seed with rad sync, or, once you are sure it was \
+                     never live, move your pages back with \
+                     git push --force rad {seed}:refs/heads/pages, and publish again"
+                ));
+            }
+        }
+    };
+    Ok(Some(newer.to_owned()))
+}
+
+/// The tree of the rendering of `root`, written with a temporary index in `dir`.
+fn render(root: &Path, git: &Git, dir: &Path) -> Result<String, Problems> {
+    let site = dir.join("site");
+    build(root, &site)?;
+    let one = |line: String| Problems(vec![line]);
+    let index = dir.join("index");
+    let env = [("GIT_INDEX_FILE", index.as_os_str())];
+    let work_tree = format!("--work-tree={}", site.display());
+    git.run_with(&[&work_tree, "add", "--all", "--force"], &env)
+        .map_err(one)?;
+    git.run_with(&["write-tree"], &env).map_err(one)
+}
+
+/// Look for `pages` at `commit` on the seed, `tries` times.
+fn confirm(git: &Git, checked: &Checked, commit: &str, options: &Options) -> Result<(), String> {
+    let mut seen = String::new();
+    for attempt in 0..options.tries.max(1) {
+        if attempt > 0 {
+            thread::sleep(options.pause);
+        }
+        seen = match git.run(&["ls-remote", &checked.seed, "refs/heads/pages"]) {
+            Ok(listing) => match listed(&listing, "refs/heads/pages") {
+                Some(id) if id == commit => return Ok(()),
+                Some(id) => format!("the seed lists pages at {id}"),
+                None => "the seed lists no pages".to_owned(),
+            },
+            Err(err) => format!("the seed could not be read ({err})"),
+        };
+    }
+    Err(format!(
+        "{seen}, not {commit}; run cargo run -- publish again to push and confirm it"
+    ))
+}
+
 /// Publish the checkout at `root`, which must be canonical `main`, to `pages`;
 /// the lines to report.
 ///
@@ -163,7 +253,60 @@ pub fn publish(
     radicle: &dyn Radicle,
     options: &Options,
 ) -> Result<Vec<String>, Problems> {
+    let one = |line: String| Problems(vec![line]);
     let git = Git::new(root, &options.git_env);
-    let _checked = check(root, &git, radicle, options).map_err(|line| Problems(vec![line]))?;
-    Ok(Vec::new())
+    let checked = check(root, &git, radicle, options).map_err(one)?;
+    let dir =
+        TempDir::new().map_err(|err| one(format!("cannot make a temporary directory: {err}")))?;
+    let tree = render(root, &git, dir.path())?;
+    let parent = parent(&git, &checked).map_err(one)?;
+    let unchanged = match &parent {
+        Some(parent) => {
+            git.run(&["rev-parse", &format!("{parent}^{{tree}}")])
+                .map_err(one)?
+                == tree
+        }
+        None => false,
+    };
+    let commit = match parent {
+        Some(parent) if unchanged => {
+            if checked.seed_pages.as_deref() == Some(parent.as_str()) {
+                let subject = git
+                    .run(&["log", "-1", "--format=%s", &parent])
+                    .map_err(one)?;
+                let main = subject.strip_prefix("Publish main at ").unwrap_or(&subject);
+                return Ok(vec![format!(
+                    "the seed already serves pages at {parent}, published from main at {main}"
+                )]);
+            }
+            parent
+        }
+        parent => {
+            let message = format!("Publish main at {}", checked.head);
+            let mut args = vec!["commit-tree", &tree, "-m", &message];
+            if let Some(parent) = &parent {
+                args.extend(["-p", parent]);
+            }
+            git.run(&args).map_err(one)?
+        }
+    };
+    git.run(&[
+        "push",
+        "--quiet",
+        &checked.node,
+        &format!("{commit}:refs/heads/pages"),
+    ])
+    .map_err(|err| one(format!("cannot push pages to this delegate's node: {err}")))?;
+    git.run(&["update-ref", "refs/heads/pages", &commit])
+        .map_err(one)?;
+    let mut lines = Vec::new();
+    if let Err(err) = radicle.announce(&checked.rid) {
+        lines.push(format!("{err}; looking for the commit on the seed anyway"));
+    }
+    confirm(&git, &checked, &commit, options).map_err(one)?;
+    lines.push(format!(
+        "published main at {} as pages {commit}",
+        checked.head
+    ));
+    Ok(lines)
 }

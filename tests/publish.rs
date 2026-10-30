@@ -258,7 +258,8 @@ fn ignored_files_do_not_count() {
     let f = fixture();
     fs::create_dir(f.work.join("public")).unwrap();
     fs::write(f.work.join("public/x"), "x").unwrap();
-    assert!(publish(&f.work, &f.rad(), &f.options()).is_ok());
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    assert!(pages(&f.seed).is_some());
 }
 
 #[test]
@@ -370,4 +371,208 @@ fn refuses_without_a_rad_remote() {
     git(&f.work, &["remote", "remove", "rad"]);
     let line = refused(&f, &f.rad(), &f.options());
     assert_has(&line, &["no rad remote"]);
+}
+
+/// The `pages` commit's parents, its message and the names in its tree.
+fn commit(repo: &Path, id: &str) -> (Vec<String>, String, String) {
+    let parents = git(repo, &["rev-list", "--parents", "-n", "1", id]);
+    let parents = parents.split(' ').skip(1).map(str::to_owned).collect();
+    let message = git(repo, &["log", "-1", "--format=%B", id]);
+    let names = git(repo, &["ls-tree", "--name-only", id]);
+    (parents, message, names)
+}
+
+fn published(head: &str, pages: &str) -> String {
+    format!("published main at {head} as pages {pages}")
+}
+
+const NAMES: &str = "avatar.jpg\nindex.html\nprojects.toml";
+
+#[test]
+fn first_publish_is_an_orphan() {
+    let f = fixture();
+    let before = snapshot(&f);
+    let index = fs::read(f.work.join(".git/index")).unwrap();
+    let rad = f.rad();
+    let lines = publish(&f.work, &rad, &f.options()).unwrap();
+    let c = pages(&f.seed).unwrap();
+    assert_eq!(lines, [published(&f.head, &c)]);
+    assert_eq!(
+        commit(&f.seed, &c),
+        (
+            Vec::new(),
+            format!("Publish main at {}", f.head),
+            NAMES.into()
+        )
+    );
+    assert_eq!(
+        git(&f.seed, &["rev-parse", &format!("{c}:projects.toml")]),
+        git(&f.work, &["rev-parse", "HEAD:projects.toml"])
+    );
+    assert_eq!(pages(&f.node), Some(c.clone()));
+    assert_eq!(pages(&f.work), Some(c));
+    assert_eq!(fs::read(f.work.join(".git/index")).unwrap(), index);
+    assert_eq!(snapshot(&f), before);
+    assert!(
+        rad.calls
+            .borrow()
+            .contains(&"announce rad:zTest".to_owned())
+    );
+}
+
+#[test]
+fn nothing_to_publish() {
+    let f = fixture();
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    let c = pages(&f.seed).unwrap();
+    let served = format!(
+        "the seed already serves pages at {c}, published from main at {}",
+        f.head
+    );
+    assert_eq!(
+        publish(&f.work, &f.rad(), &f.options()).unwrap(),
+        std::slice::from_ref(&served)
+    );
+    f.advance("README.md", "Not rendered.\n");
+    assert_eq!(publish(&f.work, &f.rad(), &f.options()).unwrap(), [served]);
+    assert_eq!(pages(&f.seed), Some(c));
+}
+
+#[test]
+fn a_new_main_is_a_child() {
+    let f = fixture();
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    let c = pages(&f.seed).unwrap();
+    let head = f.advance("projects.toml", &REGISTER.replace("An open-source", "A"));
+    let lines = publish(&f.work, &f.rad(), &f.options()).unwrap();
+    let c2 = pages(&f.seed).unwrap();
+    assert_eq!(lines, [published(&head, &c2)]);
+    assert_eq!(
+        commit(&f.seed, &c2),
+        (vec![c], format!("Publish main at {head}"), NAMES.into())
+    );
+}
+
+#[test]
+fn continues_another_machines_pages() {
+    let f = fixture();
+    let (other, other_rad) = f.second();
+    publish(&other, &other_rad, &f.options()).unwrap();
+    let c1 = pages(&f.seed).unwrap();
+    assert_eq!(pages(&f.node), None);
+    f.advance("projects.toml", &REGISTER.replace("An open-source", "A"));
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    let c2 = pages(&f.seed).unwrap();
+    assert_eq!(commit(&f.seed, &c2).0, [c1]);
+}
+
+#[test]
+fn a_seed_that_does_not_show_the_push() {
+    let f = fixture();
+    let rad = FakeRad {
+        reaches_seed: false,
+        ..f.rad()
+    };
+    let problems = publish(&f.work, &rad, &f.options()).unwrap_err().0;
+    let o = pages(&f.node).unwrap();
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_has(&problems[0], &[&o, "lists no pages", "publish again"]);
+    assert_eq!(pages(&f.seed), None);
+}
+
+#[test]
+fn a_rerun_after_an_unconfirmed_push() {
+    let f = fixture();
+    let rad = FakeRad {
+        reaches_seed: false,
+        ..f.rad()
+    };
+    publish(&f.work, &rad, &f.options()).unwrap_err();
+    let o = pages(&f.node).unwrap();
+    let lines = publish(&f.work, &f.rad(), &f.options()).unwrap();
+    assert_eq!(lines, [published(&f.head, &o)]);
+    for repo in [&f.work, &f.node, &f.seed] {
+        assert_eq!(pages(repo), Some(o.clone()), "{}", repo.display());
+    }
+}
+
+#[test]
+fn diverged_pages_are_refused() {
+    let f = fixture();
+    let rad = FakeRad {
+        reaches_seed: false,
+        ..f.rad()
+    };
+    publish(&f.work, &rad, &f.options()).unwrap_err();
+    let o = pages(&f.node).unwrap();
+    let (other, other_rad) = f.second();
+    publish(&other, &other_rad, &f.options()).unwrap();
+    let s = pages(&f.seed).unwrap();
+    assert_ne!(o, s);
+    let problems = publish(&f.work, &f.rad(), &f.options()).unwrap_err().0;
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_has(&problems[0], &[&o, &s, "rad sync", "git push --force"]);
+    assert_eq!(pages(&f.node), Some(o.clone()));
+    assert_eq!(pages(&f.work), Some(o));
+    assert_eq!(pages(&f.seed), Some(s));
+}
+
+#[test]
+fn a_render_problem_stops_the_publish() {
+    let f = fixture();
+    f.advance("projects.toml", "[[project]\n");
+    let line = refused(&f, &f.rad(), &f.options());
+    assert_has(&line, &["not valid TOML"]);
+}
+
+#[test]
+fn excluded_names_are_still_published() {
+    let f = fixture();
+    fs::write(f.work.join(".git/info/exclude"), "*.jpg\n*.toml\n").unwrap();
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    assert_eq!(commit(&f.seed, &pages(&f.seed).unwrap()).2, NAMES);
+}
+
+#[test]
+fn publishes_from_a_detached_head() {
+    let f = fixture();
+    git(&f.work, &["switch", "-q", "--detach"]);
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    assert!(pages(&f.seed).is_some());
+    assert_eq!(
+        git(&f.work, &["rev-parse", "--symbolic-full-name", "HEAD"]),
+        "HEAD"
+    );
+}
+
+#[test]
+fn a_failed_announce_still_confirms() {
+    let f = fixture();
+    let rad = FakeRad {
+        announce_fails: true,
+        ..f.rad()
+    };
+    let lines = publish(&f.work, &rad, &f.options()).unwrap();
+    let c = pages(&f.seed).unwrap();
+    assert_eq!(
+        lines,
+        [
+            "rad sync --announce failed: timed out; looking for the commit on the seed anyway"
+                .to_owned(),
+            published(&f.head, &c)
+        ]
+    );
+}
+
+#[test]
+fn the_index_is_not_rewritten() {
+    let f = fixture();
+    let status = Command::new("touch")
+        .args(["-d", "2030-01-01", path(&f.work.join("projects.toml"))])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let index = fs::read(f.work.join(".git/index")).unwrap();
+    publish(&f.work, &f.rad(), &f.options()).unwrap();
+    assert_eq!(fs::read(f.work.join(".git/index")).unwrap(), index);
 }
