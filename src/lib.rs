@@ -1,5 +1,8 @@
-//! The register tooling for pentaxis93.dev: parse and validate `projects.toml`.
+//! The register tooling for pentaxis93.dev: parse and validate `projects.toml`
+//! and render the page from it.
 
+pub mod build;
+pub mod page;
 pub mod register;
 
 /// Everything wrong with one input, one line each.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pentaxis93</title>
+<meta name="description" content="pentaxis93's calling card, and the register of every project, wherever it lives.">
+<link rel="icon" type="image/jpeg" href="/avatar.jpg">
+<link rel="alternate" type="application/toml" href="/projects.toml">
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: #fbfaf7;
+  --ink: #1d1d1b;
+  --quiet: #66645e;
+  --link: #1f5fa8;
+  --rule: #dedbd2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #141413;
+    --ink: #e8e6df;
+    --quiet: #9d9a91;
+    --link: #8db8ea;
+    --rule: #34332f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2.5rem 1rem 3rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 42rem; margin: 0 auto; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+header { text-align: center; margin-bottom: 2rem; }
+header img {
+  display: block;
+  width: 8rem;
+  height: auto;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+}
+h1 { margin: 0; font-size: 1.9rem; letter-spacing: 0.02em; }
+.motto { margin: 0.4rem 0 0; font-style: italic; color: var(--quiet); }
+.about { margin: 0 0 1rem; }
+.about:last-of-type { margin-bottom: 2rem; }
+.group { border-top: 1px solid var(--rule); padding-top: 0.5rem; margin-top: 1.25rem; }
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--quiet);
+}
+ul { list-style: none; margin: 0; padding: 0; }
+li { margin: 0 0 0.8rem; }
+h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+li p { margin: 0.1rem 0 0; }
+.homes { margin-left: 0.4em; }
+.homes a { margin-right: 0.5em; font-size: 0.9em; }
+.homes a:last-child { margin-right: 0; }
+.note { font-size: 0.85em; color: var(--quiet); }
+.note::before { content: "("; }
+.note::after { content: ")"; }
+li.attic, li.retired { color: var(--quiet); }
+li.attic h3, li.retired h3 { font-weight: 500; }
+li.attic a, li.retired a { color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="/avatar.jpg" width="385" height="385" alt="pentaxis93's avatar">
+<h1>pentaxis93</h1>
+<p class="motto">Before enlightenment: write code, fix bugs. After enlightenment: write code, fix bugs.</p>
+</header>
+<p class="about">I started learning to code in 2022, at 53, which makes me an old beginner. Lately I've been building <a href="https://weforge.build">WeForge</a>, my own way of taking part in the singularity. It's partly a software forge, partly an AI development platform, and partly a social experiment about agents. WeForge itself is built <a href="https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr">on WeForge</a>.</p>
+<p class="about">Here's what I've built so far.</p>
+$register</main>
+</body>
+</html>
