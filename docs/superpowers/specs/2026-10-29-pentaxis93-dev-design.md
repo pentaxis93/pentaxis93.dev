@@ -4,7 +4,8 @@ Date: 2026-10-29. Status: approved by pentaxis93 as the arc. Each unit is
 designed and planned in its turn, from its own spec. Revised 2026-10-30,
 when unit 3 went live, with the terms it settled, again the same day,
 when Pages moved to publishing what a repository declares, and once more
-when units 2 and 4 were done.
+when units 2 and 4 were done. Revised 2026-10-31, when pentaxis93 chose
+the label `pentaxis93`, served as pentaxis93.weforge.page, as unit 6.
 
 ## Intent
 
@@ -31,7 +32,8 @@ that unit to be built, only to be served.
 - Retired and archived projects stay in the register, visibly set back, because
   they are part of the body of work.
 - Live once its declaration and its `pages` branch are canonical, first at
-  the derived `weforge.page` address, then at pentaxis93.dev.
+  the derived `weforge.page` address, then at `pentaxis93.weforge.page` and
+  pentaxis93.dev.
 
 ## Non-goals
 
@@ -39,8 +41,9 @@ that unit to be built, only to be served.
 - No generation from GitHub or Radicle APIs. The forges are not consulted at
   build time.
 - No analytics, no JavaScript, no framework, no CSS toolchain.
-- No second name of our own. The site's name is pentaxis93.dev. Pages also
-  serves the same tree at the derived address,
+- No third name of our own. The site's names are pentaxis93.dev and
+  `pentaxis93.weforge.page`, the label it claims. Pages also serves the
+  same tree at the derived address,
   `https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, which is where the
   site first goes live; the page does not link to it.
 
@@ -86,6 +89,7 @@ Three ways were considered; pentaxis93 chose the third.
 | 3. WeForge Pages | weforge-infra | nothing here | a git-pages tenant on metal-1 honours the contracts below |
 | 4. Go-live at the derived address | this repository | 2 and 3 | the derived address serves the page and `/projects.toml` |
 | 5. pentaxis93.dev | this repository, and DNS | 4 | the DNS records exist, `.weforge/pages.toml` declares the domain, and `https://pentaxis93.dev/` serves the page and `/projects.toml` |
+| 6. pentaxis93.weforge.page | this repository | 4, and chosen labels in weforge-infra | `.weforge/pages.toml` declares the label, and `https://pentaxis93.weforge.page/` serves the page and `/projects.toml` |
 
 Unit 1 stands alone: the register is the truth whether or not anything serves
 it. Unit 3 was designed under WeForge Method in weforge-infra; the contracts
@@ -105,10 +109,12 @@ below were its brief from this side and now record what it settled.
   2026-10-30.
 - **5. pentaxis93.dev:** below. It adds the domain, where this repository
   and DNS meet.
+- **6. pentaxis93.weforge.page:** below. It claims a label under
+  `weforge.page`, which needs no DNS of ours and does not wait for unit 5.
 
 ## Contracts between units
 
-These bind units 2 to 5. A change to one changes this document first.
+These bind units 2 to 6. A change to one changes this document first.
 
 - **Source.** Pages serves the tree of `refs/heads/pages`, shallow cloned
   from `https://seed.weforge.build/<rid>.git` with no credential. The seed
@@ -128,8 +134,10 @@ These bind units 2 to 5. A change to one changes this document first.
   TXT record `_git-pages-repository.<domain>` is the clone URL above, with
   the RID's case kept. No request and no secret is involved: only delegates
   can move the canonical `main` and `pages`, and the domain owner names the
-  repository. `enabled = false`, a missing `enabled` key or removing
-  `pages.toml` turns the site off.
+  repository. A label under `weforge.page` is served as well when
+  `pages.toml` declares it in `label` and no other repository holds it;
+  unit 6 has the terms. `enabled = false`, a missing `enabled` key or
+  removing `pages.toml` turns the site off, and releases the label with it.
 - **Redeploy.** Pages' poll alone. It runs five minutes after its previous
   run ends, reads the two files at the canonical default head, and
   redeploys a site whose canonical `pages` tip moved. A push to the seed is
@@ -149,8 +157,8 @@ These bind units 2 to 5. A change to one changes this document first.
 Unit 3 settled the address terms in weforge-infra's WeForge Pages design,
 and its operator gate on 2026-10-30 proved the live routing. Pages has
 since moved to publishing by declaration, which replaced the publish
-request the first contracts relied on. Units 4 and 5 are this
-repository's first use of it.
+request the first contracts relied on. Units 4 to 6 are this
+repository's uses of it.
 
 ## Unit 4: go-live at the derived address
 
@@ -190,9 +198,32 @@ pentaxis93 owns the records. When unit 4 is done:
 5. Confirm that `https://pentaxis93.dev/` serves the page and
    `https://pentaxis93.dev/projects.toml` serves the register.
 
+## Unit 6: pentaxis93.weforge.page
+
+Chosen labels are weforge-infra issue 221a219, designed in
+`docs/superpowers/specs/2026-10-30-chosen-labels-design.md` there and live
+on metal-1 since 2026-10-31: a repository that declares `label = "<label>"`
+beside `enabled = true` in `.weforge/pages.toml` is also served at
+`https://<label>.weforge.page/`, another name for the same site. Labels
+are first come, first served, and released at once when the holder stops
+declaring them. `pentaxis93` is valid, not reserved and, on 2026-10-31,
+unclaimed. The claim is the commit: Pages grants the label on its first
+poll after the declaration is canonical, and its status document for the
+repository says whether it did.
+
+1. Add `label = "pentaxis93"` to `.weforge/pages.toml` and merge it to
+   `main`.
+2. Wait for one poll, or ask WeForge's operator to start it.
+   `https://pages.weforge.build/status/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K.json`
+   lists every name the repository asks for, with whether it serves and,
+   if not, why; `weforge status`, from a weforge release that carries it,
+   reads the same document.
+3. Confirm that `https://pentaxis93.weforge.page/` serves the page and
+   `https://pentaxis93.weforge.page/projects.toml` serves the register.
+
 ## Not this arc
 
 - Anything the domain becomes after this page.
 
 The derived `weforge.page` address exists and serves the same tree; it is
-not a second name the site promotes.
+not a name the site promotes.

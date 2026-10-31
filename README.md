@@ -81,21 +81,26 @@ marks a placeholder, a literal dollar sign is written `$$`.
 ## Publishing
 
 The site is declared to WeForge Pages in [`.weforge/`](.weforge):
-`config.toml` names the seed and `pages.toml` turns the site on. To publish,
-commit, push `main`, and run `cargo run -- publish` in a clean checkout of
-it. It publishes only the commit the seed serves as `main`, and refuses
-anything else: uncommitted or untracked files, a checkout behind, ahead of
-or apart from the seed's `main`, or an identity without the canonical rule
-for `refs/heads/pages`. It renders that commit, commits the rendering to
-the `pages` branch as `Publish main at <commit>`, pushes it to this
-delegate's node and confirms the seed serves it; a rendering that has not
-changed adds no commit. `pages` holds only the served files and is never
-merged into `main`. It reads and pushes to the seed, so it needs `rad` with
-a running node and a network connection.
+`config.toml` names the seed, and `pages.toml` turns the site on and
+claims the label `pentaxis93`. To publish, commit, push `main`, and run
+`cargo run -- publish` in a clean checkout of it. It publishes only the
+commit the seed serves as `main`, and refuses anything else: uncommitted
+or untracked files, a checkout behind, ahead of or apart from the seed's
+`main`, or an identity without the canonical rule for `refs/heads/pages`.
+It renders that commit, commits the rendering to the `pages` branch as
+`Publish main at <commit>`, pushes it to this delegate's node and confirms
+the seed serves it; a rendering that has not changed adds no commit.
+`pages` holds only the served files and is never merged into `main`. It
+reads and pushes to the seed, so it needs `rad` with a running node and a
+network connection.
 
 Pages' poll then publishes it, usually within one or two runs five minutes
-apart. The site is live at
-`https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`, and will be at
-pentaxis93.dev once unit 5 adds the domain. The
+apart. The site is live at `https://pentaxis93.weforge.page/`, the label
+`pages.toml` claims, and at the derived address
+`https://z4zdkdzcl752p8qzzrqxuuen1yc8k.weforge.page/`; it will be at
+pentaxis93.dev once unit 5 adds the domain. Pages' status document for
+the repository,
+`https://pages.weforge.build/status/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K.json`,
+says whether each name serves and, if not, why. The
 [arc](docs/superpowers/specs/2026-10-29-pentaxis93-dev-design.md) describes
 each step.
