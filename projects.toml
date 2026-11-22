@@ -124,7 +124,7 @@ note = "private on WeForge; the first repository to bear the bare name weforge"
 # pentaxis93
 
 [[project]]
-name = "pentaxis93-pentaxis93.dev"
+name = "pentaxis93.dev"
 description = "pentaxis93's home page and project register"
 group = "pentaxis93"
 status = "active"
@@ -305,7 +305,7 @@ homes = [{ kind = "github", url = "https://github.com/tesserine/.github" }]
 name = "aiandi"
 description = "Blog about working with AI"
 group = "earlier"
-status = "retired"
+status = "active"
 homes = [{ kind = "github", url = "https://github.com/pentaxis93/aiandi" },
          { kind = "site", url = "https://aiandi.dev" }]
 
