@@ -303,10 +303,11 @@ homes = [{ kind = "github", url = "https://github.com/tesserine/.github" }]
 
 [[project]]
 name = "aiandi"
-description = "Blog about working with AI"
+description = "A blog about human-AI co-creation"
 group = "earlier"
 status = "active"
-homes = [{ kind = "github", url = "https://github.com/pentaxis93/aiandi" },
+homes = [{ kind = "weforge", url = "https://weforge.build/rad:z3EbeKgvHxXG8jW7V9535BYyhasXY" },
+         { kind = "github", url = "https://github.com/pentaxis93/aiandi" },
          { kind = "site", url = "https://aiandi.dev" }]
 
 [[project]]
