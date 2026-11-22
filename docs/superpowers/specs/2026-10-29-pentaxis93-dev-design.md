@@ -7,7 +7,8 @@ when Pages moved to publishing what a repository declares, and once more
 when units 2 and 4 were done. Revised 2026-10-31, when pentaxis93 chose
 the label `pentaxis93`, served as pentaxis93.weforge.page, as unit 6.
 Revised 2026-11-22, when unit 5 began, to declare the domain before its
-records exist.
+records exist, and again when it was done, with what it taught: setting
+the records first is faster.
 
 ## Intent
 
@@ -194,6 +195,8 @@ pentaxis93 owns the records. When unit 4 is done:
    domain with `no _git-pages-repository record` and serves the derived
    address and the label as before. The status document shows the domain
    as `skipped` with that reason, which confirms the declaration was read.
+   This is the order unit 5 took; the lessons below explain why the
+   records first is faster for the next domain.
 2. Add the TXT record `_git-pages-repository.pentaxis93.dev` with the value
    `https://seed.weforge.build/z4ZDkDzcL752P8qzZrQXuUen1Yc8K.git`, keeping
    the RID's case: a lowercased value can name a different repository.
@@ -205,6 +208,46 @@ pentaxis93 owns the records. When unit 4 is done:
 5. Confirm that `https://pentaxis93.dev/` serves the page with a valid
    certificate and `https://pentaxis93.dev/projects.toml` serves the
    register.
+
+Done on 2026-11-22: pentaxis93.dev was the first custom domain WeForge
+Pages served. The declaration merged as c66f7ff, and Pages' next run
+skipped the domain for want of its record while the derived address and
+the label went on serving. pentaxis93 set the three records by 06:35Z. Pages
+deployed the domain in its run of 07:19:48Z, at `pages` 3cfc3b5.
+`https://pentaxis93.dev/` and `/projects.toml` answered 200 over IPv4 and
+IPv6, with the register byte for byte the one on `main` at 82a82cd. The
+certificate is Let's Encrypt's for pentaxis93.dev, valid until 2027-02-20,
+and plain HTTP redirects to HTTPS with 308.
+
+What the step taught, for the next domain:
+
+- **Records first, if speed matters.** Either order is safe. A declared
+  domain with no record is only skipped, and Pages looks up only declared
+  domains, so a record set before the declaration waits unread. The order
+  matters for speed: every poll between 06:39Z and 07:14Z skipped the
+  domain with `no _git-pages-repository record` although the record was
+  public at 06:35Z, and the 07:19:48Z run deployed it. That fits resolvers
+  holding the record's absence, which Pages had asked about on every poll
+  since the declaration, for the zone's negative-caching time, the last
+  field of its SOA record: 3601 seconds at this registrar. The poller's
+  resolver was not inspected, so the cause is probable, not proven. Set
+  the records before the declaration, and query the TXT name from your own
+  resolver only once it should exist; the next poll then deploys the
+  domain.
+- **The certificate is no extra step.** Caddy obtained it on demand at
+  the first HTTPS request after the deploy, at about 07:21:48Z: Let's
+  Encrypt dates a certificate an hour early, so its `notBefore` reads
+  06:21:48Z. The `.dev` zone is HSTS-preloaded, so browsers always ask
+  for HTTPS and the site shows nothing until the certificate exists.
+- **The registrar's host field is relative.** It takes `@` for the apex
+  and `_git-pages-repository` for the TXT name, and appends the domain.
+  The apex's existing TXT records, for mail and site verification, stay
+  beside the new one.
+- **Check through DNS over HTTPS when `dig` is missing.**
+  `curl -H 'accept: application/dns-json'
+  'https://dns.google/resolve?name=<name>&type=TXT'` answers like
+  `dig @8.8.8.8`; `type=SOA` on the domain gives its negative-caching
+  time. Two resolvers can disagree for up to that time.
 
 ## Unit 6: pentaxis93.weforge.page
 
