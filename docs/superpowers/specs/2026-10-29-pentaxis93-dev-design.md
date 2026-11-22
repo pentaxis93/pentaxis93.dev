@@ -6,6 +6,8 @@ when unit 3 went live, with the terms it settled, again the same day,
 when Pages moved to publishing what a repository declares, and once more
 when units 2 and 4 were done. Revised 2026-10-31, when pentaxis93 chose
 the label `pentaxis93`, served as pentaxis93.weforge.page, as unit 6.
+Revised 2026-11-22, when unit 5 began, to declare the domain before its
+records exist.
 
 ## Intent
 
@@ -185,18 +187,24 @@ byte for byte the register on `main` at 9b7787b.
 
 pentaxis93 owns the records. When unit 4 is done:
 
-1. Add the TXT record `_git-pages-repository.pentaxis93.dev` with the value
+1. Add `domains = ["pentaxis93.dev"]` to `.weforge/pages.toml`, merge it
+   to `main` and confirm with `git ls-remote` as in unit 4 that the seed
+   serves the merge as `main`'s canonical head. The declaration goes first
+   because it is safe alone: until the TXT record exists, Pages skips the
+   domain with `no _git-pages-repository record` and serves the derived
+   address and the label as before. The status document shows the domain
+   as `skipped` with that reason, which confirms the declaration was read.
+2. Add the TXT record `_git-pages-repository.pentaxis93.dev` with the value
    `https://seed.weforge.build/z4ZDkDzcL752P8qzZrQXuUen1Yc8K.git`, keeping
    the RID's case: a lowercased value can name a different repository.
-2. Set pentaxis93.dev's address records to `A 65.109.66.251` and
+3. Set pentaxis93.dev's address records to `A 65.109.66.251` and
    `AAAA 2a01:4f9:5a:434a::10`, replacing any it has.
-3. Add `domains = ["pentaxis93.dev"]` to `.weforge/pages.toml` and merge it
-   to `main`.
-4. Once the records resolve publicly (for example with `dig @1.1.1.1`) and
-   the change is canonical, wait for one poll, or ask WeForge's operator to
-   start it.
-5. Confirm that `https://pentaxis93.dev/` serves the page and
-   `https://pentaxis93.dev/projects.toml` serves the register.
+4. Once the records resolve publicly (for example with `dig @1.1.1.1`), wait
+   for one poll, or ask WeForge's operator to start it. The status document
+   then lists `pentaxis93.dev` as `serving`.
+5. Confirm that `https://pentaxis93.dev/` serves the page with a valid
+   certificate and `https://pentaxis93.dev/projects.toml` serves the
+   register.
 
 ## Unit 6: pentaxis93.weforge.page
 
