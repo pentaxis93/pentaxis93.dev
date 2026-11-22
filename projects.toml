@@ -302,7 +302,7 @@ homes = [{ kind = "github", url = "https://github.com/tesserine/.github" }]
 # Earlier
 
 [[project]]
-name = "aiandi"
+name = "aiandi.dev"
 description = "A blog about human-AI co-creation"
 group = "earlier"
 status = "active"
