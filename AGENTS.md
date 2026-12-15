@@ -11,9 +11,11 @@ pentaxis93.dev renders pentaxis93's calling card and project register from
   repository, not here.
 - Everything else in the register is decided in the register.
   `cargo run -- render` reports problems and never corrects the data.
-- The tooling is Rust, following weforge-docket's conventions, with no
-  network library: it reads Radicle by running `rad` and `git`, and GitHub
-  by running `curl`. The page has no JavaScript and no build toolchain.
+- The tooling is Rust, following weforge-docket's conventions. The
+  optional `cargo run -- descriptions` refresh reads Radicle through `rad`
+  and `git` and GitHub through `curl`. Rendering reads the local checkout and
+  works offline without a refresh. The page has no JavaScript and no build
+  toolchain.
 - An entry with no homes keeps its `note`, saying why it has none, such as
   "private on WeForge". That note is what keeps the file a complete answer
   while the page shows only what can be reached.
