@@ -7,6 +7,16 @@ projects grouped as WeForge, pentaxis93, Tesserine and Earlier, each with
 links to its homes. The same register is served as data at `/projects.toml`,
 so an agent can read it without parsing HTML.
 
+## Source
+
+This repository's source is on Radicle, at `rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K`;
+read it at
+<https://weforge.build/nodes/seed.weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K>.
+GitHub holds a read-only mirror of its main branch and tags at
+<https://github.com/pentaxis93/pentaxis93.dev>. GitHub is not the forge this
+repository is developed with: it takes no issues or pull requests. Propose a
+change, or report a problem, with a patch or an issue on Radicle.
+
 ## The register
 
 [`projects.toml`](projects.toml) lists every project, and the page is
