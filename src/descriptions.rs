@@ -436,7 +436,7 @@ name = "weforge"
 description = "WeForge client and seed services"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" }]
 
 [[project]]
 name = "weforge-infra"
@@ -596,7 +596,10 @@ note = "private on WeForge"
 
     #[test]
     fn source_weforge_home() {
-        let homes = [(Kind::Weforge, "https://weforge.build/rad:zyT4")];
+        let homes = [(
+            Kind::Weforge,
+            "https://weforge.build/nodes/seed.weforge.build/rad:zyT4",
+        )];
         assert_eq!(
             source(&project("x", &homes, None, "d")),
             Some(rad("rad:zyT4"))
@@ -616,7 +619,10 @@ note = "private on WeForge"
     fn source_radicle_before_github() {
         let homes = [
             (Kind::Github, "https://github.com/pentaxis93/aiandi"),
-            (Kind::Weforge, "https://weforge.build/rad:z3Eb"),
+            (
+                Kind::Weforge,
+                "https://weforge.build/nodes/seed.weforge.build/rad:z3Eb",
+            ),
         ];
         assert_eq!(
             source(&project("x", &homes, None, "d")),
@@ -850,7 +856,10 @@ note = "private on WeForge"
     #[test]
     fn unlisted_by_any_home_and_case() {
         let homes = [
-            (Kind::Weforge, "https://weforge.build/rad:zw"),
+            (
+                Kind::Weforge,
+                "https://weforge.build/nodes/seed.weforge.build/rad:zw",
+            ),
             (Kind::Github, "https://github.com/Pentaxis93/X"),
         ];
         let projects = [

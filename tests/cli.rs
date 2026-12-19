@@ -12,7 +12,7 @@ name = "weforge"
 description = "An open-source forge on Radicle."
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
          { kind = "site", url = "https://weforge.build" }]
 "#;
 
@@ -127,7 +127,7 @@ fn reports_problems() {
 /// One entry on Radicle, one on GitHub, written by hand with CRLF endings.
 const DESCRIBED: &str = "# The register.\r\n\r\n[[project]]  # on WeForge\r\nname = \"weforge\"\r\n\
 description = \"An open-source forge on Radicle.\"\r\ngroup = \"weforge\"\r\nstatus = \"active\"\r\n\
-homes = [{ kind = \"weforge\", url = \"https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr\" }]\r\n\r\n\
+homes = [{ kind = \"weforge\", url = \"https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr\" }]\r\n\r\n\
 [[project]]\r\nname = \"mint\"\r\ndescription = \"A mint.\"\r\ngroup = \"earlier\"\r\nstatus = \"active\"\r\n\
 homes = [{ kind = \"github\", url = \"https://github.com/pentaxis93/mint\" }]\r\n";
 

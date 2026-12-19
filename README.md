@@ -29,7 +29,7 @@ rendered from it. Each project is a `[[project]]` table:
 | `description` | What it is: a copy of the repository's own description. |
 | `group` | `weforge`, `pentaxis93`, `tesserine`, or `earlier`. |
 | `status` | `active`, `attic`, or `retired`. Attic and retired entries are listed after active ones in their group, set back in a quieter colour. |
-| `homes` | A list of `{ kind, url }` tables. `kind` is `weforge`, `github`, or `site`; `url` starts with `https://`, and a `weforge` home is the repository's Explorer page, `https://weforge.build/rad:<rid>`. |
+| `homes` | A list of `{ kind, url }` tables. `kind` is `weforge`, `github`, or `site`; `url` starts with `https://`, and a `weforge` home is the repository's Explorer page, `https://weforge.build/nodes/seed.weforge.build/rad:<rid>`. |
 | `repository` | Optional, and only on an entry with no `weforge` or `github` home. The repository the entry is: `rad:<id>` for a Radicle repository, such as a private one, or `github:<owner>/<name>` for a GitHub repository the page does not link. |
 | `note` | Optional. A short remark shown beside the links, such as `fork`. |
 

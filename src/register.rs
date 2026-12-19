@@ -140,10 +140,12 @@ fn url_problem(home: &Home) -> Option<&'static str> {
         Some("is not a valid link (no host, or whitespace)")
     } else if home.kind == Kind::Weforge
         && !url
-            .strip_prefix("https://weforge.build/")
+            .strip_prefix("https://weforge.build/nodes/seed.weforge.build/")
             .is_some_and(is_rid)
     {
-        Some("is not an Explorer repository page (https://weforge.build/rad:<rid>)")
+        Some(
+            "is not an Explorer repository page (https://weforge.build/nodes/seed.weforge.build/rad:<rid>)",
+        )
     } else {
         None
     }
@@ -365,7 +367,7 @@ name = "weforge"
 description = "An open-source forge on Radicle."
 group = "weforge"
 status = "active"
-homes = [{{ kind = "weforge", url = "https://weforge.build/{RID}" }},
+homes = [{{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/{RID}" }},
          {{ kind = "site", url = "https://weforge.build" }}]
 "#
         )
@@ -421,7 +423,7 @@ homes = [{{ kind = "weforge", url = "https://weforge.build/{RID}" }},
                 homes: vec![
                     Home {
                         kind: Kind::Weforge,
-                        url: format!("https://weforge.build/{RID}")
+                        url: format!("https://weforge.build/nodes/seed.weforge.build/{RID}")
                     },
                     Home {
                         kind: Kind::Site,
@@ -525,9 +527,14 @@ homes = [{{ kind = "weforge", url = "https://weforge.build/{RID}" }},
 
     #[test]
     fn weforge_home_must_be_explorer_page() {
-        let homes = r#"[{ kind = "weforge", url = "https://seed.weforge.build/zyT4.git" }]"#;
-        let text = entry("x", "weforge", "active", homes, "");
-        assert_problem(&text, &["not an Explorer repository page"]);
+        for url in [
+            "https://seed.weforge.build/zyT4.git",
+            "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr",
+        ] {
+            let homes = format!(r#"[{{ kind = "weforge", url = "{url}" }}]"#);
+            let text = entry("x", "weforge", "active", &homes, "");
+            assert_problem(&text, &["not an Explorer repository page"]);
+        }
     }
 
     #[test]

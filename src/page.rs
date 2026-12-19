@@ -170,7 +170,7 @@ mod tests {
 <section class=\"group\" id=\"group-weforge\">
   <h2>WeForge</h2>
   <ul>
-    <li class=\"active\"><h3>weforge</h3><p><span class=\"description\">An open-source forge on Radicle.</span> <span class=\"homes\"><a href=\"https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr\">weforge</a> <a href=\"https://weforge.build\">site</a></span></p></li>
+    <li class=\"active\"><h3>weforge</h3><p><span class=\"description\">An open-source forge on Radicle.</span> <span class=\"homes\"><a href=\"https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr\">weforge</a> <a href=\"https://weforge.build\">site</a></span></p></li>
   </ul>
 </section>
 ";
@@ -194,7 +194,10 @@ mod tests {
             group: Group::Weforge,
             status: Status::Active,
             homes: vec![
-                home(Kind::Weforge, &format!("https://weforge.build/{RID}")),
+                home(
+                    Kind::Weforge,
+                    &format!("https://weforge.build/nodes/seed.weforge.build/{RID}"),
+                ),
                 home(Kind::Site, "https://weforge.build"),
             ],
             note: None,
@@ -336,7 +339,7 @@ mod tests {
     #[test]
     fn body() {
         let page = page();
-        let explorer = format!("href=\"https://weforge.build/{RID}\"");
+        let explorer = format!("href=\"https://weforge.build/nodes/seed.weforge.build/{RID}\"");
         for needle in [
             "width=\"385\" height=\"385\"",
             LINE,

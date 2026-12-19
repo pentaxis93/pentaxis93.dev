@@ -8,7 +8,7 @@ name = "weforge"
 description = "WeForge client and seed services"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
          { kind = "site", url = "https://weforge.build" }]
 
 [[project]]
@@ -16,28 +16,28 @@ name = "weforge-explorer"
 description = "WeForge website and Explorer"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:zfDzx7HXQQjT1x9ue1iMyHsjydQy" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:zfDzx7HXQQjT1x9ue1iMyHsjydQy" }]
 
 [[project]]
 name = "weforge-commons"
 description = "WeForge decisions and conventions"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4AwmzGV2fgzyck7sCvy8cwNqeJpY" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z4AwmzGV2fgzyck7sCvy8cwNqeJpY" }]
 
 [[project]]
 name = "weforge-docket"
 description = "Nightly issue loop for WeForge"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4De6Hp2tRvKbzFq85uyybQucNnii" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z4De6Hp2tRvKbzFq85uyybQucNnii" }]
 
 [[project]]
 name = "gazette-works"
 description = "The WeForge Gazette"
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z3uwKPq1r8VKRzdvFBNmyJbBouZUW" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z3uwKPq1r8VKRzdvFBNmyJbBouZUW" },
          { kind = "site", url = "https://gazette.weforge.build" }]
 
 [[project]]
@@ -128,7 +128,7 @@ name = "pentaxis93.dev"
 description = "pentaxis93's home page and project register"
 group = "pentaxis93"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K" },
          { kind = "site", url = "https://pentaxis93.dev" }]
 
 [[project]]
@@ -136,7 +136,7 @@ name = "pentaxis93-nix-config"
 description = "NixOS configuration for pentaxis93's machines"
 group = "pentaxis93"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z4CJuBukmtGdmNLCdVSGj5dRAWn5s" }]
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z4CJuBukmtGdmNLCdVSGj5dRAWn5s" }]
 
 [[project]]
 name = "pentaxis93-commons-v2-attic"
@@ -306,7 +306,7 @@ name = "aiandi.dev"
 description = "A blog about human-AI co-creation"
 group = "earlier"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:z3EbeKgvHxXG8jW7V9535BYyhasXY" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:z3EbeKgvHxXG8jW7V9535BYyhasXY" },
          { kind = "github", url = "https://github.com/pentaxis93/aiandi" },
          { kind = "site", url = "https://aiandi.dev" }]
 

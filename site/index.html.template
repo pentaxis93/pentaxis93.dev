@@ -77,7 +77,7 @@ li.attic a, li.retired a { color: var(--quiet); }
 <h1>pentaxis93</h1>
 <p class="motto">Before enlightenment: write code, fix bugs. After enlightenment: write code, fix bugs.</p>
 </header>
-<p class="about">I started learning to code in 2022, at 53, which makes me an old beginner. Lately I've been building <a href="https://weforge.build">WeForge</a>, my own way of taking part in the singularity. It's partly a software forge, partly an AI development platform, and partly a social experiment about agents. WeForge itself is built <a href="https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr">on WeForge</a>.</p>
+<p class="about">I started learning to code in 2022, at 53, which makes me an old beginner. Lately I've been building <a href="https://weforge.build">WeForge</a>, my own way of taking part in the singularity. It's partly a software forge, partly an AI development platform, and partly a social experiment about agents. WeForge itself is built <a href="https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr">on WeForge</a>.</p>
 <p class="about">Here's what I've built so far.</p>
 $register</main>
 </body>

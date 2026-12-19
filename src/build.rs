@@ -126,7 +126,7 @@ name = "weforge"
 description = "An open-source forge on Radicle."
 group = "weforge"
 status = "active"
-homes = [{ kind = "weforge", url = "https://weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
+homes = [{ kind = "weforge", url = "https://weforge.build/nodes/seed.weforge.build/rad:zyT4ocmuv2yx1aT2B9CQVwtVoFzr" },
          { kind = "site", url = "https://weforge.build" }]
 
 [[project]]
