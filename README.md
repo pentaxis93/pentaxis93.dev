@@ -3,7 +3,7 @@
 The source of [pentaxis93.dev](https://pentaxis93.dev): pentaxis93's calling
 card, and a register of every project pentaxis93 has made, wherever it lives.
 The page is one screen: the avatar, the name, a short paragraph, then the
-projects grouped as WeForge, pentaxis93, Tesserine and Earlier, each with
+projects grouped as WeForge, pentaxis93, Tesserine, and Earlier, each with
 links to its homes. The same register is served as data at `/projects.toml`,
 so an agent can read it without parsing HTML.
 
@@ -11,11 +11,12 @@ so an agent can read it without parsing HTML.
 
 This repository's source is on Radicle, at `rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K`;
 read it at
-<https://weforge.build/nodes/seed.weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K>.
-GitHub holds a read-only mirror of its main branch and tags at
-<https://github.com/pentaxis93/pentaxis93.dev>. GitHub is not the forge this
-repository is developed with: it takes no issues or pull requests. Propose a
-change, or report a problem, with a patch or an issue on Radicle.
+<https://weforge.build/nodes/seed.weforge.build/rad:z4ZDkDzcL752P8qzZrQXuUen1Yc8K>,
+or clone it without credentials from
+<https://seed.weforge.build/z4ZDkDzcL752P8qzZrQXuUen1Yc8K.git>. Any copy of it
+on GitHub is a read-only mirror of its main branch and tags. GitHub is not the
+forge this repository is developed with: it takes no issues or pull requests.
+Propose a change, or report a problem, with a patch or an issue on Radicle.
 
 ## The register
 
@@ -26,14 +27,14 @@ rendered from it. Each project is a `[[project]]` table:
 |---|---|
 | `name` | The project's name as shown. |
 | `description` | What it is: a copy of the repository's own description. |
-| `group` | `weforge`, `pentaxis93`, `tesserine` or `earlier`. |
-| `status` | `active`, `attic` or `retired`. Attic and retired entries are listed after active ones in their group, set back in a quieter colour. |
-| `homes` | A list of `{ kind, url }` tables. `kind` is `weforge`, `github` or `site`; `url` starts with `https://`, and a `weforge` home is the repository's Explorer page, `https://weforge.build/rad:<rid>`. |
+| `group` | `weforge`, `pentaxis93`, `tesserine`, or `earlier`. |
+| `status` | `active`, `attic`, or `retired`. Attic and retired entries are listed after active ones in their group, set back in a quieter colour. |
+| `homes` | A list of `{ kind, url }` tables. `kind` is `weforge`, `github`, or `site`; `url` starts with `https://`, and a `weforge` home is the repository's Explorer page, `https://weforge.build/rad:<rid>`. |
 | `repository` | Optional, and only on an entry with no `weforge` or `github` home. The repository the entry is: `rad:<id>` for a Radicle repository, such as a private one, or `github:<owner>/<name>` for a GitHub repository the page does not link. |
 | `note` | Optional. A short remark shown beside the links, such as `fork`. |
 
 The page shows only what a visitor can reach: each project's name, its
-description and its links. An entry with no homes, such as a private
+description, and its links. An entry with no homes, such as a private
 repository on WeForge or one that exists only on a local machine, stays in
 `projects.toml` and is left off the page. It must have a `note` saying why,
 so the file remains a complete answer. To show a project, give it a public
@@ -53,18 +54,18 @@ a Radicle `repository` or a `weforge` home and through the GitHub API, fetched
 with `curl`, for a GitHub `repository` or a `github` home. It rewrites the
 `description` lines that differ and leaves the rest of the file as written.
 It reads Radicle and GitHub, so it needs `rad` with the repositories in its
-local storage, `curl` and a network connection; whatever it cannot read is
+local storage, `curl`, and a network connection; whatever it cannot read is
 reported, and the rest is still refreshed. It also
 reports the entries with no repository, whose descriptions are kept by hand,
 names that differ from the repository's own, and repositories that are not in
 the register yet. A new project starts as a repository with a description;
-that report names it, and adding its `name`, `group`, `status` and homes
+that report names it, and adding its `name`, `group`, `status`, and homes
 brings it in.
 
 The [design](docs/superpowers/specs/2026-10-29-register-and-page-design.md)
 records why the register is shaped this way.
 
-## Render, preview and check
+## Render, preview, and check
 
 The tooling is one Rust program, `register`, built with Rust 1.98.0, which
 `rust-toolchain.toml` selects. The preview uses Python's built-in web server.
@@ -77,7 +78,7 @@ cargo run -- publish                    # commits the rendering of canonical mai
 ```
 
 `cargo run -- render` validates the register first. Every problem, such as
-an unknown field, a missing `note` or a duplicate name within a group, is
+an unknown field, a missing `note`, or a duplicate name within a group, is
 reported with the entry it belongs to, and nothing is written. It also
 refuses to write into an output directory that holds files it did not create,
 so nothing stray is ever published with the page.
@@ -92,14 +93,14 @@ marks a placeholder, a literal dollar sign is written `$$`.
 
 The site is declared to WeForge Pages in [`.weforge/`](.weforge):
 `config.toml` names the seed, and `pages.toml` turns the site on, claims the
-label `pentaxis93` and declares the domain pentaxis93.dev. To publish,
+label `pentaxis93`, and declares the domain pentaxis93.dev. To publish,
 commit, push `main`, and run `cargo run -- publish` in a clean checkout of
 it. It publishes only the commit the seed serves as `main`, and refuses
-anything else: uncommitted or untracked files, a checkout behind, ahead of
+anything else: uncommitted or untracked files, a checkout behind, ahead of,
 or apart from the seed's `main`, or an identity without the canonical rule
 for `refs/heads/pages`. It renders that commit, commits the rendering to the
 `pages` branch as `Publish main at <commit>`, pushes it to this delegate's
-node and confirms the seed serves it; a rendering that has not changed adds
+node, and confirms the seed serves it; a rendering that has not changed adds
 no commit. `pages` holds only the served files and is never merged into
 `main`. It reads and pushes to the seed, so it needs `rad` with a running
 node and a network connection.
